@@ -14,7 +14,42 @@ import {
   CalendarCheck,
   UserCheck,
 } from "lucide-react";
-import { DOCTORS, DOCTOR_CATEGORIES } from "../data/hospitalData";
+import SeoHead from "../components/SeoHead";
+import PageHeader from "../components/PageHeader";
+import { DOCTORS, DOCTOR_CATEGORIES, HOSPITAL_INFO } from "../data/hospitalData";
+
+const DOCTORS_SCHEMA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      name: "Specialist Doctors in Trichy — MHC Hospital",
+      description:
+        "Directory of 30+ specialist doctors and consultants across orthopaedics, spine surgery, ENT, nephrology, gastroenterology, obstetrics, paediatrics, and critical care in Trichy.",
+      mainEntity: {
+        "@type": "ItemList",
+        itemListElement: DOCTORS.map((d, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          item: {
+            "@type": "Physician",
+            name: d.name,
+            medicalSpecialty: d.dept,
+            description: `${d.degree} — ${d.bio}`,
+            url: `${HOSPITAL_INFO.siteUrl}/doctors/${d.slug}`,
+          },
+        })),
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${HOSPITAL_INFO.siteUrl}/` },
+        { "@type": "ListItem", position: 2, name: "Doctors", item: `${HOSPITAL_INFO.siteUrl}/doctors` },
+      ],
+    },
+  ],
+};
 
 const MORNING_SLOTS = ["09:00 AM", "10:00 AM", "11:30 AM"];
 const EVENING_SLOTS = ["03:00 PM", "05:00 PM", "06:30 PM"];
@@ -306,29 +341,24 @@ export default function Doctors() {
 
   return (
     <div className="bg-brand-ivory text-slate-900 min-h-screen">
-      {/* Header */}
-      <section className="bg-brand-navy bg-clinical-dots-dark text-white py-16 border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-semibold uppercase tracking-wider mb-4">
-              Medical Faculty • {DOCTORS.length} Specialists
-            </span>
-            <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight">
-              Our Specialist{" "}
-              <span className="font-serif italic font-normal text-emerald-300">
-                Doctors
-              </span>
-            </h1>
-            <p className="mt-4 text-slate-300 text-base sm:text-lg leading-relaxed">
-              Explore credentials, clinical focus areas, and schedule an
-              outpatient consultation in two clicks.
-            </p>
-          </div>
-        </div>
-      </section>
+      <SeoHead
+        title="Specialist Doctors in Trichy (30+ Consultants) | MHC Hospital"
+        description="Find and book appointments with 30+ specialist doctors at MHC Hospital Trichy across Orthopaedics & Spine, ENT, Pulmonology, Gastroenterology, Obstetrics, Urology, Nephrology & Critical Care."
+        keywords="doctors in Trichy, specialist doctors MHC Hospital, spine surgeon Trichy, ENT specialist Trichy, nephrologist Trichy, gynaecologist Trichy, orthopaedic doctor Trichy"
+        path="/doctors"
+        image="/images/doctor1.jpg"
+        schema={DOCTORS_SCHEMA}
+      />
+
+      <PageHeader
+        breadcrumbs={[{ label: "Doctors" }]}
+        title="Our Specialist"
+        accentWord="Doctors"
+        subtitle={`Explore credentials and clinical focus across ${DOCTORS.length} consultants, and schedule an outpatient slot in two clicks.`}
+      />
 
       {/* Search & Department Filter Bar */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-7 relative z-10">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 relative z-10">
         <div className="bg-white rounded-2xl border border-slate-200 shadow-card p-4 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3 flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">

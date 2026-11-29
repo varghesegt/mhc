@@ -9,6 +9,8 @@ import {
   CheckCircle2,
   Award,
 } from "lucide-react";
+import SeoHead from "../components/SeoHead";
+import PageHeader from "../components/PageHeader";
 import {
   HOSPITAL_INFO,
   HOSPITAL_STATS,
@@ -43,33 +45,46 @@ function Counter({ end, suffix = "" }) {
   );
 }
 
+const ABOUT_SCHEMA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      name: "About MHC — Dr. Murugan’s Health Care Multi Speciality Hospital",
+      description:
+        "Learn about MHC Hospital in Old Palpannai, Trichy — our founders, mission, clinical standards, and 19 multi-speciality departments.",
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${HOSPITAL_INFO.siteUrl}/` },
+        { "@type": "ListItem", position: 2, name: "About Us", item: `${HOSPITAL_INFO.siteUrl}/about` },
+      ],
+    },
+  ],
+};
+
 export default function About() {
   return (
     <div className="bg-brand-ivory text-slate-900">
-      {/* Page Header */}
-      <section className="bg-brand-navy bg-clinical-dots-dark text-white py-16 lg:py-20 border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-semibold uppercase tracking-wider mb-4">
-              About MHC Hospital
-            </span>
-            <h1 className="text-3xl sm:text-5xl font-extrabold text-white leading-tight">
-              Healing with Clinical Precision &{" "}
-              <span className="font-serif italic font-normal text-emerald-300">
-                Genuine Empathy
-              </span>
-            </h1>
-            <p className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed">
-              {HOSPITAL_INFO.fullName} delivers dependable, multi-speciality
-              medical and surgical care across Tiruchirappalli and central
-              Tamil Nadu.
-            </p>
-          </div>
-        </div>
-      </section>
+      <SeoHead
+        title="About MHC Hospital Trichy | Leadership, Mission & Legacy — Dr. Murugan’s Health Care"
+        description="Discover Dr. Murugan’s Health Care Multi Speciality Hospital in Trichy. Meet our founders, explore our clinical mission, 24×7 ICU, and 19 integrated medical specialities."
+        keywords="about MHC Hospital, Dr Murugan Health Care founders, Trichy multi speciality hospital history, Dr T Murugan, Dr M Sundaravelu, Dr R Lavanya"
+        path="/about"
+        image="/images/hospital-building.png"
+        schema={ABOUT_SCHEMA}
+      />
+
+      <PageHeader
+        breadcrumbs={[{ label: "About Us" }]}
+        title="Healing with Clinical Precision &"
+        accentWord="Genuine Empathy"
+        subtitle={`${HOSPITAL_INFO.fullName} delivers dependable, multi-speciality medical and surgical care across Tiruchirappalli and central Tamil Nadu.`}
+      />
 
       {/* Brand Story & Hospital Building */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
         <div className="grid lg:grid-cols-12 gap-12 items-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -81,7 +96,7 @@ export default function About() {
             <div className="rounded-3xl overflow-hidden border border-slate-200 shadow-card bg-white">
               <img
                 src="/images/hospital-building.png"
-                alt="Dr. Murugan’s Health Care Multi Speciality Hospital Building"
+                alt="Dr. Murugan’s Health Care Multi Speciality Hospital Building in Trichy"
                 className="w-full h-auto object-cover"
               />
             </div>
@@ -156,9 +171,9 @@ export default function About() {
             <div className="w-12 h-12 rounded-xl bg-teal-50 text-teal-700 border border-teal-100 flex items-center justify-center mb-6">
               <HeartHandshake className="w-6 h-6" />
             </div>
-            <h3 className="text-2xl font-extrabold text-brand-navy mb-3">
+            <h2 className="text-2xl font-extrabold text-brand-navy mb-3">
               Our Mission
-            </h3>
+            </h2>
             <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
               To deliver equitable, evidence-based, and compassionate healthcare
               through experienced clinicians, modern hospital infrastructure,
@@ -171,9 +186,9 @@ export default function About() {
             <div className="w-12 h-12 rounded-xl bg-blue-50 text-brand-navy border border-blue-100 flex items-center justify-center mb-6">
               <Compass className="w-6 h-6" />
             </div>
-            <h3 className="text-2xl font-extrabold text-brand-navy mb-3">
+            <h2 className="text-2xl font-extrabold text-brand-navy mb-3">
               Our Vision
-            </h3>
+            </h2>
             <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
               To stand as a regional benchmark in multi-speciality medicine —
               where clinical safety, continuous innovation, and ethical

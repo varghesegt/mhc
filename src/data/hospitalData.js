@@ -2,13 +2,19 @@ export const HOSPITAL_INFO = {
   name: "MHC Hospital",
   fullName: "Dr. Murugan’s Health Care Multi Speciality Hospital",
   shortTagline: "Compassionate Clinical Excellence in Trichy",
+  siteUrl: "https://mhchospital.vercel.app",
   phoneDisplay: "+91 80980 96555",
   phoneHref: "tel:+918098096555",
   whatsappNumber: "918098096555",
   email: "drmuruganshealthcare@gmail.com",
+  streetAddress: "Plot No. 124/1A, Vaas Nagar (D-Mart Backside), Old Palpannai",
+  locality: "Tiruchirappalli",
+  region: "TN",
+  postalCode: "620008",
   address:
     "Plot No. 124/1A, Vaas Nagar (D-Mart Backside), Old Palpannai, Trichy – 620008, Tamil Nadu",
   shortAddress: "Old Palpannai, Trichy – 620008",
+  geo: { lat: 10.8058226, lng: 78.7068143 },
   mapsLink: "https://goo.gl/maps/dCCcrkeVi1iyq5Xu8",
   mapsEmbed:
     "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.0716731711564!2d78.70681427480532!3d10.805822589344729!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baaf5ec3a24e03d%3A0x2b45aa49336663d5!2sDr.%20Murugan%27s%20Health%20Care%20Multi%20Speciality%20Hospital!5e0!3m2!1sen!2sin!4v1756304531441!5m2!1sen!2sin",
@@ -18,30 +24,27 @@ export const HOSPITAL_INFO = {
 export const HERO_SLIDES = [
   {
     id: 1,
-    eyebrow: "Centre of Excellence",
-    title: "World-Class Renal & Transplant Care",
+    title: "World-Class Renal & Transplant Care in Trichy",
     subtitle:
-      "Comprehensive nephrology, dialysis, and kidney transplant pathways led by experienced specialists and dedicated critical care nursing.",
+      "Comprehensive nephrology, dialysis, and kidney care pathways led by senior specialists and dedicated critical care nursing.",
     img: "/images/hero1.jpg",
     ctaLabel: "Explore Specialities",
     ctaTo: "/departments",
   },
   {
     id: 2,
-    eyebrow: "Always Ready • 24×7",
-    title: "Rapid Emergency & Critical Care",
+    title: "24×7 Emergency, Trauma & Critical Care",
     subtitle:
-      "Modern ICU beds, round-the-clock trauma stabilization, and seamless multidisciplinary coordination when every second matters.",
+      "Modern ICU beds, rapid emergency stabilization, and round-the-clock multidisciplinary coordination when every second matters.",
     img: "/images/hero2.jpg",
     ctaLabel: "Book Urgent Consultation",
     ctaTo: "/appointment",
   },
   {
     id: 3,
-    eyebrow: "Precision Diagnostics",
-    title: "Advanced Diagnostics & Surgical Suites",
+    title: "Modern Surgical Suites & Inpatient Care",
     subtitle:
-      "High-accuracy imaging, clinical pathology, and precision operating theatres built for safe, minimally invasive outcomes.",
+      "Minimally invasive laparoscopic, spine, ENT, and oncology surgical theatres built for safety and faster recovery.",
     img: "/images/hero3.jpg",
     ctaLabel: "Meet Our Doctors",
     ctaTo: "/doctors",
@@ -758,5 +761,38 @@ export const SEARCHABLE_ITEMS = [
     initials: "GM",
     keywords: "heart bp blood pressure diabetes fever general medicine cardiology",
     link: "/doctors?dept=General%20Medicine",
+  },
+];
+
+export const HOME_FAQS = [
+  {
+    question: "Where is MHC (Dr. Murugan’s Health Care) Hospital located in Trichy?",
+    answer:
+      "MHC Hospital is located at Plot No. 124/1A, Vaas Nagar (D-Mart Backside), Old Palpannai, Tiruchirappalli – 620008, Tamil Nadu, with convenient access for emergency and outpatient visits.",
+  },
+  {
+    question: "Is emergency and ICU care available 24×7 at MHC Hospital?",
+    answer:
+      "Yes. Our emergency trauma stabilization unit, intensive care beds, and critical care physicians are available 24 hours a day, 7 days a week. For immediate emergency support, call +91 80980 96555.",
+  },
+  {
+    question: "How can I book an appointment with a specialist doctor?",
+    answer:
+      "You can book an outpatient slot online on our Appointment page or directly from any specialist's profile. Select your department, doctor, preferred date, and morning or evening OPD slot to confirm immediately via our reception desk.",
+  },
+  {
+    question: "Which medical and surgical specialities are available at MHC Hospital?",
+    answer:
+      "We offer 19 integrated clinical specialities including Nephrology & Renal Care, Orthopaedics & Spine Surgery, ENT, Gastroenterology & HPB Surgery, General & Laparoscopic Surgery, Obstetrics & Gynaecology, Paediatrics, Pulmonology, Dermatology, Oncology, Psychiatry, Urology, Dentistry, Pathology, and Radiology.",
+  },
+  {
+    question: "What are the regular outpatient (OPD) consultation hours?",
+    answer:
+      "Regular outpatient consultations run Monday through Saturday from 9:00 AM to 8:00 PM across morning and evening sessions, while emergency and inpatient care operate 24×7.",
+  },
+  {
+    question: "Are laboratory and imaging services available inside the hospital?",
+    answer:
+      "Yes. MHC Hospital houses clinical pathology, histopathology, biochemistry, digital X-ray, ultrasound, colour Doppler, and endoscopy suites on-site for faster same-day diagnosis.",
   },
 ];

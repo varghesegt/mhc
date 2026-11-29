@@ -1,0 +1,16 @@
+{
+  "name": "MHC Hospital — Dr. Murugan’s Health Care",
+  "short_name": "MHC Hospital",
+  "description": "Multi-speciality hospital in Old Palpannai, Trichy offering 24x7 emergency care, renal sciences, orthopaedics, ENT, and 19+ clinical specialities.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAFBFD",
+  "theme_color": "#071A2F",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

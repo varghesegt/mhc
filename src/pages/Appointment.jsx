@@ -13,7 +13,28 @@ import {
   Check,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import SeoHead from "../components/SeoHead";
+import PageHeader from "../components/PageHeader";
 import { DOCTORS, DOCTOR_CATEGORIES, HOSPITAL_INFO } from "../data/hospitalData";
+
+const APPOINTMENT_SCHEMA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "MedicalWebPage",
+      name: "Book Appointment — MHC Hospital Trichy",
+      description:
+        "Book an outpatient consultation online with specialist doctors at Dr. Murugan’s Health Care Multi Speciality Hospital, Old Palpannai, Trichy.",
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${HOSPITAL_INFO.siteUrl}/` },
+        { "@type": "ListItem", position: 2, name: "Book Appointment", item: `${HOSPITAL_INFO.siteUrl}/appointment` },
+      ],
+    },
+  ],
+};
 
 const MORNING_SLOTS = ["09:00 AM", "10:30 AM", "12:00 PM"];
 const EVENING_SLOTS = ["03:00 PM", "04:30 PM", "06:00 PM"];
@@ -244,58 +265,52 @@ export default function Appointment() {
 
   return (
     <div className="bg-brand-ivory min-h-screen">
-      {/* Header */}
-      <section className="bg-brand-navy bg-clinical-dots-dark text-white py-14 border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Link
-            to="/doctors"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-300 hover:text-white mb-4"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            Browse All Specialists
-          </Link>
-          <h1 className="text-3xl sm:text-4xl font-extrabold">
-            Book an{" "}
-            <span className="font-serif italic font-normal text-emerald-300">
-              Outpatient Appointment
-            </span>
-          </h1>
-          <p className="mt-2 text-slate-300 text-sm sm:text-base max-w-2xl">
-            Select your department and preferred specialist, pick a convenient
-            morning or evening OPD slot, and confirm directly with our reception
-            desk.
-          </p>
+      <SeoHead
+        title="Book Outpatient Appointment Online | MHC Hospital Trichy"
+        description="Schedule an appointment online with 30+ specialist doctors at Dr. Murugan’s Health Care Multi Speciality Hospital, Old Palpannai, Trichy. Choose morning or evening OPD slots."
+        keywords="book doctor appointment Trichy, MHC Hospital appointment, OPD slot booking Trichy, Dr Murugan Health Care booking"
+        path="/appointment"
+        image="/logo1.png"
+        schema={APPOINTMENT_SCHEMA}
+      />
 
-          {/* 3-Step Progress Tracker */}
-          <div className="mt-8 grid grid-cols-3 gap-3 max-w-xl">
-            {[
-              { num: "1", label: "Specialist", done: step1Done },
-              { num: "2", label: "Date & Slot", done: step2Done },
-              { num: "3", label: "Patient Info", done: step3Done },
-            ].map((st) => (
-              <div
-                key={st.num}
-                className={`rounded-xl px-3.5 py-2.5 border flex items-center gap-2.5 text-xs font-semibold transition-colors ${
+      <PageHeader
+        breadcrumbs={[
+          { label: "Doctors", to: "/doctors" },
+          { label: "Book Appointment" },
+        ]}
+        title="Book an"
+        accentWord="Outpatient Appointment"
+        subtitle="Select your department and preferred specialist, pick a morning or evening OPD slot, and confirm directly with our reception desk."
+      >
+        <div className="grid grid-cols-3 gap-2.5 max-w-md">
+          {[
+            { num: "1", label: "Specialist", done: step1Done },
+            { num: "2", label: "Date & Slot", done: step2Done },
+            { num: "3", label: "Patient Info", done: step3Done },
+          ].map((st) => (
+            <div
+              key={st.num}
+              className={`rounded-xl px-3 py-2 border flex items-center gap-2 text-xs font-semibold transition-colors ${
+                st.done
+                  ? "bg-teal-50 border-teal-200 text-teal-900"
+                  : "bg-slate-50 border-slate-200 text-slate-600"
+              }`}
+            >
+              <span
+                className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${
                   st.done
-                    ? "bg-teal-500/20 border-teal-400/40 text-emerald-200"
-                    : "bg-white/5 border-white/15 text-slate-300"
+                    ? "bg-brand-teal text-white"
+                    : "bg-slate-200 text-slate-700"
                 }`}
               >
-                <span
-                  className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${
-                    st.done
-                      ? "bg-emerald-400 text-brand-navy"
-                      : "bg-white/15 text-white"
-                  }`}
-                >
-                  {st.done ? <Check className="w-3 h-3" /> : st.num}
-                </span>
-                <span className="truncate">{st.label}</span>
-              </div>
-            ))}
-          </div>
+                {st.done ? <Check className="w-3 h-3" /> : st.num}
+              </span>
+              <span className="truncate">{st.label}</span>
+            </div>
+          ))}
         </div>
-      </section>
+      </PageHeader>
 
       {/* Main Layout */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

@@ -25,7 +25,40 @@ import {
   Scan,
   Shield,
 } from "lucide-react";
-import { DEPARTMENTS, DOCTORS } from "../data/hospitalData";
+import SeoHead from "../components/SeoHead";
+import PageHeader from "../components/PageHeader";
+import { DEPARTMENTS, DOCTORS, HOSPITAL_INFO } from "../data/hospitalData";
+
+const DEPARTMENTS_SCHEMA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      name: "Medical & Surgical Specialities — MHC Hospital Trichy",
+      description:
+        "19 medical, surgical, and diagnostic departments at Dr. Murugan’s Health Care Multi Speciality Hospital, Tiruchirappalli.",
+      mainEntity: {
+        "@type": "ItemList",
+        itemListElement: DEPARTMENTS.map((d, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          item: {
+            "@type": "MedicalSpecialty",
+            name: d.title,
+            description: d.desc,
+          },
+        })),
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${HOSPITAL_INFO.siteUrl}/` },
+        { "@type": "ListItem", position: 2, name: "Specialities", item: `${HOSPITAL_INFO.siteUrl}/departments` },
+      ],
+    },
+  ],
+};
 
 const ICON_MAP = {
   HeartPulse,
@@ -81,29 +114,24 @@ export default function Departments() {
 
   return (
     <div className="bg-brand-ivory text-slate-900 min-h-screen">
-      {/* Header */}
-      <section className="bg-brand-navy bg-clinical-dots-dark text-white py-16 border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-semibold uppercase tracking-wider mb-4">
-              {DEPARTMENTS.length} Clinical Departments
-            </span>
-            <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight">
-              Medical & Surgical{" "}
-              <span className="font-serif italic font-normal text-emerald-300">
-                Specialities
-              </span>
-            </h1>
-            <p className="mt-4 text-slate-300 text-base sm:text-lg leading-relaxed">
-              Integrated multidisciplinary care uniting senior consultants,
-              precision diagnostics, and modern surgical suites under one roof.
-            </p>
-          </div>
-        </div>
-      </section>
+      <SeoHead
+        title="Medical & Surgical Specialities (19 Departments) | MHC Hospital Trichy"
+        description="Explore 19 medical, surgical, and diagnostic departments at MHC Hospital Trichy: Nephrology, Orthopaedics & Spine, Cardiology, ENT, Gastroenterology, Paediatrics, Oncology & more."
+        keywords="hospital departments Trichy, nephrology Trichy, spine surgery Trichy, cardiology Trichy, ENT hospital Trichy, gastroenterology Trichy, obstetrics gynaecology Trichy"
+        path="/departments"
+        image="/images/departments/cardiology.png"
+        schema={DEPARTMENTS_SCHEMA}
+      />
+
+      <PageHeader
+        breadcrumbs={[{ label: "Specialities" }]}
+        title="Medical & Surgical"
+        accentWord="Specialities"
+        subtitle="Integrated multidisciplinary care uniting senior consultants, diagnostic laboratories, and modern surgical suites under one roof."
+      />
 
       {/* Search & Filter Toolbar */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-7 relative z-10">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 relative z-10">
         <div className="bg-white rounded-2xl border border-slate-200 shadow-card p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3 flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
             <Search className="w-4 h-4 text-teal-600 shrink-0" />

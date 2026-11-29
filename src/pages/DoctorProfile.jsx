@@ -13,6 +13,7 @@ import {
   Calendar,
   Send,
 } from "lucide-react";
+import SeoHead from "../components/SeoHead";
 import { DOCTORS, HOSPITAL_INFO } from "../data/hospitalData";
 
 const SLOTS = ["09:00 AM", "10:30 AM", "12:00 PM", "03:00 PM", "04:30 PM", "06:00 PM"];
@@ -77,8 +78,51 @@ export default function DoctorProfile() {
     );
   };
 
+  const doctorSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Physician",
+        name: doc.name,
+        medicalSpecialty: doc.dept,
+        description: `${doc.degree} — ${doc.bio}`,
+        telephone: "+918098096555",
+        image: doc.image ? `${HOSPITAL_INFO.siteUrl}${doc.image}` : `${HOSPITAL_INFO.siteUrl}/logo1.png`,
+        worksFor: {
+          "@type": "Hospital",
+          name: HOSPITAL_INFO.fullName,
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: HOSPITAL_INFO.streetAddress,
+            addressLocality: HOSPITAL_INFO.locality,
+            addressRegion: HOSPITAL_INFO.region,
+            postalCode: HOSPITAL_INFO.postalCode,
+            addressCountry: "IN",
+          },
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${HOSPITAL_INFO.siteUrl}/` },
+          { "@type": "ListItem", position: 2, name: "Doctors", item: `${HOSPITAL_INFO.siteUrl}/doctors` },
+          { "@type": "ListItem", position: 3, name: doc.name, item: `${HOSPITAL_INFO.siteUrl}/doctors/${doc.slug}` },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="bg-brand-ivory min-h-screen py-12">
+      <SeoHead
+        title={`${doc.name} (${doc.degree}) — ${doc.dept} in Trichy | MHC Hospital`}
+        description={`Book an outpatient consultation with ${doc.name} (${doc.degree}), ${doc.dept} specialist at MHC Hospital, Old Palpannai, Trichy. ${doc.bio}`}
+        keywords={`${doc.name}, ${doc.dept}, ${doc.category} Trichy, ${doc.degree}, MHC Hospital Trichy`}
+        path={`/doctors/${doc.slug}`}
+        image={doc.image || "/logo1.png"}
+        type="profile"
+        schema={doctorSchema}
+      />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Breadcrumb */}
         <div className="flex items-center justify-between gap-4">

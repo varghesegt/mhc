@@ -8,6 +8,7 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Phone,
   MapPin,
   Mail,
@@ -22,6 +23,7 @@ import {
   ArrowUpRight,
   Sparkles,
 } from "lucide-react";
+import SeoHead from "../components/SeoHead";
 import {
   HOSPITAL_INFO,
   HERO_SLIDES,
@@ -31,6 +33,7 @@ import {
   TESTIMONIALS,
   PATIENT_JOURNEY,
   DOCTOR_CATEGORIES,
+  HOME_FAQS,
 } from "../data/hospitalData";
 
 const featuredSpecialities = DEPARTMENTS.filter((d) => Boolean(d.image));
@@ -58,9 +61,55 @@ const pillars = [
   },
 ];
 
+const HOME_SCHEMA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Hospital",
+      name: HOSPITAL_INFO.fullName,
+      alternateName: "MHC Hospital Trichy",
+      telephone: "+918098096555",
+      email: HOSPITAL_INFO.email,
+      priceRange: "₹₹",
+      openingHours: "Mo-Su 00:00-23:59",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: HOSPITAL_INFO.streetAddress,
+        addressLocality: HOSPITAL_INFO.locality,
+        addressRegion: HOSPITAL_INFO.region,
+        postalCode: HOSPITAL_INFO.postalCode,
+        addressCountry: "IN",
+      },
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: HOSPITAL_INFO.geo.lat,
+        longitude: HOSPITAL_INFO.geo.lng,
+      },
+      medicalSpecialty: DEPARTMENTS.map((d) => d.title),
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: "4.9",
+        reviewCount: String(TESTIMONIALS.length),
+      },
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: HOME_FAQS.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.answer,
+        },
+      })),
+    },
+  ],
+};
+
 export default function Home() {
   const [current, setCurrent] = useState(0);
   const [quickDept, setQuickDept] = useState("All");
+  const [openFaq, setOpenFaq] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -88,8 +137,17 @@ export default function Home() {
 
   return (
     <div className="bg-brand-ivory text-slate-900">
-      {/* =================== HERO BANNER =================== */}
-      <section className="relative min-h-[600px] lg:min-h-[660px] flex items-center overflow-hidden bg-brand-navy">
+      <SeoHead
+        title="Best Multi Speciality Hospital in Trichy | MHC — Dr. Murugan’s Health Care"
+        description="Dr. Murugan’s Health Care (MHC) Multi Speciality Hospital in Old Palpannai, Trichy. 24×7 emergency & ICU, nephrology, spine & orthopaedics, ENT, gastroenterology, and 30+ specialist doctors."
+        keywords="best hospital in Trichy, multi speciality hospital Trichy, Dr Murugan Health Care, MHC Hospital Trichy, Old Palpannai hospital, nephrology Trichy, spine surgeon Trichy, ENT Trichy, 24x7 emergency Trichy"
+        path="/"
+        image="/logo1.png"
+        schema={HOME_SCHEMA}
+      />
+
+      {/* =================== HERO SECTION =================== */}
+      <section className="relative min-h-[580px] lg:min-h-[640px] flex items-center overflow-hidden bg-brand-navy">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeSlide.id}
@@ -101,7 +159,7 @@ export default function Home() {
           >
             <img
               src={activeSlide.img}
-              alt={activeSlide.title}
+              alt={`${activeSlide.title} — MHC Hospital Tiruchirappalli`}
               className="w-full h-full object-cover object-center"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-brand-navy/95 via-brand-navy/82 to-brand-navy/45" />
@@ -109,28 +167,31 @@ export default function Home() {
           </motion.div>
         </AnimatePresence>
 
-        <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+        <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
           <div className="grid lg:grid-cols-12 gap-10 items-center">
-            {/* Left Editorial Content */}
+            {/* Left Editorial Content (Stable SEO H1 + Slide Context) */}
             <div className="lg:col-span-7">
+              <h1 className="text-3xl sm:text-5xl lg:text-[3.35rem] font-extrabold text-white leading-[1.1] tracking-tight">
+                Dr. Murugan’s Health Care —{" "}
+                <span className="font-serif italic font-normal text-emerald-300">
+                  Multi Speciality Hospital
+                </span>{" "}
+                in Trichy
+              </h1>
+
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeSlide.id}
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.45 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.4 }}
+                  className="mt-5"
                 >
-                  <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-500/20 border border-teal-300/30 text-teal-200 text-xs font-semibold tracking-wider uppercase mb-5 backdrop-blur-sm">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                    {activeSlide.eyebrow}
-                  </span>
-
-                  <h1 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-extrabold text-white leading-[1.1] tracking-tight">
+                  <p className="text-sm sm:text-base font-semibold text-teal-300">
                     {activeSlide.title}
-                  </h1>
-
-                  <p className="mt-5 text-base sm:text-lg text-slate-200 leading-relaxed max-w-xl">
+                  </p>
+                  <p className="mt-2 text-base sm:text-lg text-slate-200 leading-relaxed max-w-xl">
                     {activeSlide.subtitle}
                   </p>
                 </motion.div>
@@ -189,10 +250,14 @@ export default function Home() {
 
                 <form onSubmit={handleConciergeStart} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                    <label
+                      htmlFor="hero-dept-select"
+                      className="block text-xs font-semibold text-slate-600 mb-1.5"
+                    >
                       Select Department or Speciality
                     </label>
                     <select
+                      id="hero-dept-select"
                       value={quickDept}
                       onChange={(e) => setQuickDept(e.target.value)}
                       className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-brand-navy focus:outline-none focus:ring-2 focus:ring-teal-500"
@@ -364,7 +429,7 @@ export default function Home() {
               <div className="rounded-3xl overflow-hidden border border-slate-200 shadow-card bg-white">
                 <img
                   src="/images/hospital-building.png"
-                  alt="MHC Hospital Campus in Tiruchirappalli"
+                  alt="MHC Hospital Campus in Old Palpannai, Tiruchirappalli"
                   className="w-full aspect-[4/3] object-cover"
                 />
               </div>
@@ -401,10 +466,10 @@ export default function Home() {
             className="lg:col-span-6 space-y-6 lg:pt-0 pt-4"
           >
             <span className="text-xs font-bold uppercase tracking-widest text-teal-700">
-              Welcome to MHC Hospital
+              Trusted Healthcare in Tiruchirappalli
             </span>
             <h2 className="text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-brand-navy leading-[1.15]">
-              Precision Medicine Guided by{" "}
+              Evidence-Based Medicine Guided by{" "}
               <span className="font-serif italic font-normal text-teal-700">
                 Human Compassion
               </span>
@@ -414,9 +479,9 @@ export default function Home() {
               <strong className="text-slate-900 font-semibold">
                 {HOSPITAL_INFO.fullName}
               </strong>
-              , we unite experienced specialists, modern diagnostic technology, and
-              patient-first nursing care so families receive dependable treatment
-              close to home.
+              , we unite 30+ specialist doctors, modern surgical theatres, and
+              patient-first nursing care so families across Trichy receive
+              dependable treatment close to home.
             </p>
 
             <div className="grid sm:grid-cols-2 gap-3.5 pt-1">
@@ -488,7 +553,7 @@ export default function Home() {
                 <div className="relative aspect-[16/10] overflow-hidden bg-slate-200">
                   <img
                     src={dept.image}
-                    alt={dept.title}
+                    alt={`${dept.title} department at MHC Hospital Trichy`}
                     loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
@@ -739,8 +804,57 @@ export default function Home() {
         </Swiper>
       </section>
 
+      {/* =================== FREQUENTLY ASKED QUESTIONS (SEO RICH SNIPPETS) =================== */}
+      <section className="bg-white border-t border-slate-200/80 py-20">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <span className="text-xs font-bold uppercase tracking-widest text-teal-700">
+              Patient Information
+            </span>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-brand-navy">
+              Frequently Asked Questions
+            </h2>
+            <p className="mt-2.5 text-sm sm:text-base text-slate-600">
+              Quick answers about consultations, 24×7 emergency care, and visiting
+              MHC Hospital in Tiruchirappalli.
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            {HOME_FAQS.map((faq, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div
+                  key={idx}
+                  className="rounded-2xl border border-slate-200 bg-brand-ivory overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                    className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-heading font-bold text-sm sm:text-base text-brand-navy hover:bg-slate-100/60 transition-colors"
+                  >
+                    <span>{faq.question}</span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-teal-700 shrink-0 transition-transform duration-200 ${
+                        isOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-6 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-200/60 pt-3">
+                      {faq.answer}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* =================== CONTACT STRIP =================== */}
-      <section className="bg-white border-t border-slate-200 py-16">
+      <section className="bg-brand-ivory border-t border-slate-200 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {[
@@ -776,7 +890,7 @@ export default function Home() {
                   href={item.href}
                   target={item.href.startsWith("http") ? "_blank" : undefined}
                   rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  className="rounded-2xl p-5 bg-brand-ivory border border-slate-200 hover:border-teal-300 hover:bg-teal-50/40 transition-colors flex items-start gap-4"
+                  className="rounded-2xl p-5 bg-white border border-slate-200 hover:border-teal-300 hover:bg-teal-50/40 transition-colors flex items-start gap-4"
                 >
                   <div className="w-10 h-10 rounded-xl bg-brand-navy text-white flex items-center justify-center shrink-0">
                     <Icon className="w-4 h-4" />

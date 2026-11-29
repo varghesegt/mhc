@@ -11,7 +11,47 @@ import {
   Copy,
   Check,
 } from "lucide-react";
+import SeoHead from "../components/SeoHead";
+import PageHeader from "../components/PageHeader";
 import { HOSPITAL_INFO } from "../data/hospitalData";
+
+const CONTACT_SCHEMA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ContactPage",
+      name: "Contact MHC Hospital Trichy",
+      description:
+        "24×7 emergency helpline (+91 80980 96555), WhatsApp reception desk, email, and directions to Dr. Murugan’s Health Care Multi Speciality Hospital in Old Palpannai, Trichy.",
+      mainEntity: {
+        "@type": "Hospital",
+        name: HOSPITAL_INFO.fullName,
+        telephone: "+918098096555",
+        email: HOSPITAL_INFO.email,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: HOSPITAL_INFO.streetAddress,
+          addressLocality: HOSPITAL_INFO.locality,
+          addressRegion: HOSPITAL_INFO.region,
+          postalCode: HOSPITAL_INFO.postalCode,
+          addressCountry: "IN",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: HOSPITAL_INFO.geo.lat,
+          longitude: HOSPITAL_INFO.geo.lng,
+        },
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${HOSPITAL_INFO.siteUrl}/` },
+        { "@type": "ListItem", position: 2, name: "Contact Us", item: `${HOSPITAL_INFO.siteUrl}/contact` },
+      ],
+    },
+  ],
+};
 
 export default function Contact() {
   const [form, setForm] = useState({
@@ -57,26 +97,21 @@ export default function Contact() {
 
   return (
     <div className="bg-brand-ivory text-slate-900 min-h-screen">
-      {/* Header */}
-      <section className="bg-brand-navy bg-clinical-dots-dark text-white py-16 border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-semibold uppercase tracking-wider mb-4">
-              24×7 Patient Support
-            </span>
-            <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight">
-              Get in Touch with{" "}
-              <span className="font-serif italic font-normal text-emerald-300">
-                MHC Hospital
-              </span>
-            </h1>
-            <p className="mt-4 text-slate-300 text-base sm:text-lg leading-relaxed">
-              Reach our reception desk for consultations, emergency assistance,
-              surgical inquiries, or hospital directions in Tiruchirappalli.
-            </p>
-          </div>
-        </div>
-      </section>
+      <SeoHead
+        title="Contact & 24×7 Emergency Helpline | MHC Hospital Trichy"
+        description="Contact MHC Hospital (Dr. Murugan’s Health Care) in Old Palpannai, Trichy. 24×7 emergency helpline +91 80980 96555, WhatsApp desk, email, and Google Maps directions."
+        keywords="MHC Hospital contact number, Dr Murugan Health Care Trichy phone, Old Palpannai hospital address, Trichy emergency hospital helpline"
+        path="/contact"
+        image="/images/hospital-building.png"
+        schema={CONTACT_SCHEMA}
+      />
+
+      <PageHeader
+        breadcrumbs={[{ label: "Contact Us" }]}
+        title="Get in Touch with"
+        accentWord="MHC Hospital"
+        subtitle="Reach our 24×7 reception desk for consultations, emergency assistance, surgical inquiries, or directions in Tiruchirappalli."
+      />
 
       {/* Main Content */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
