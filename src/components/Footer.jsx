@@ -1,101 +1,102 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import {
-  FaPhoneAlt,
-  FaEnvelope,
-  FaMapMarkerAlt,
-  FaArrowUp,
-  FaFacebookF,
-  FaInstagram,
-  FaTwitter,
-  FaLinkedinIn
-} from "react-icons/fa";
+import { Phone, Mail, MapPin, ArrowUp, Clock } from "lucide-react";
+import { HOSPITAL_INFO } from "../data/hospitalData";
 
 export default function Footer() {
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
-    <footer className="relative bg-[#020617] text-white">
+    <footer className="bg-brand-dark text-slate-300 border-t border-slate-800">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
+        {/* Brand Summary */}
+        <div className="lg:col-span-4 space-y-4">
+          <div className="flex items-center gap-3">
+            <img
+              src="/logo.png"
+              alt="MHC Hospital Logo"
+              className="h-11 w-auto object-contain bg-white rounded-lg p-1"
+            />
+            <div>
+              <h4 className="font-heading text-lg font-bold text-white">
+                {HOSPITAL_INFO.name}
+              </h4>
+              <p className="text-xs text-teal-400 font-medium">
+                Dr. Murugan’s Health Care
+              </p>
+            </div>
+          </div>
 
-      {/* Background Glow Effects */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute -top-32 -left-32 w-[500px] h-[500px] bg-blue-600/25 rounded-full blur-[180px]" />
-        <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-teal-500/25 rounded-full blur-[180px]" />
-      </div>
-
-      {/* Main Footer Grid */}
-      <div className="relative z-10 max-w-7xl mx-auto px-6 py-20 grid md:grid-cols-4 gap-14">
-
-        {/* Brand / About */}
-        <div>
-          <h4 className="text-3xl font-extrabold bg-gradient-to-r from-cyan-400 to-blue-300 bg-clip-text text-transparent pb-2">
-            MHC Hospital
-          </h4>
-
-          <p className="text-blue-100 leading-relaxed text-sm pr-6">
-            World-class medical expertise, compassionate care, modern facilities,
-            and <span className="text-cyan-300 font-semibold">AFFORDABLE – all in one place.</span>
+          <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
+            Multi-speciality clinical care in Tiruchirappalli uniting specialist
+            physicians, modern surgical suites, and 24×7 emergency services with
+            compassionate, affordable treatment.
           </p>
 
-          {/* Social Icons */}
-          <div className="flex gap-3 mt-6">
-            {[FaFacebookF, FaTwitter, FaInstagram, FaLinkedinIn].map((Icon, i) => (
-              <a
-                key={i}
-                href="#"
-                className="w-10 h-10 flex items-center justify-center rounded-full
-                bg-white/10 hover:bg-white/20 transition-all hover:scale-110 backdrop-blur-md shadow-lg"
-              >
-                <Icon className="text-white text-sm" />
-              </a>
-            ))}
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-emerald-300">
+            <Clock className="w-3.5 h-3.5" />
+            24×7 Emergency & Critical Care Open
           </div>
         </div>
 
-        {/* Contact */}
-        <div>
-          <h4 className="text-lg font-bold text-cyan-400 mb-4">Contact Us</h4>
-          <ul className="space-y-4 text-blue-100 text-sm">
-
-            <li className="flex items-center gap-3 hover:text-white transition">
-              <span className="p-2 rounded-xl bg-blue-700 shadow-md">
-                <FaPhoneAlt size={13} />
-              </span>
-              +91 80980 96555
+        {/* Contact Details */}
+        <div className="lg:col-span-3 space-y-4">
+          <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
+            Contact & Helpline
+          </h4>
+          <ul className="space-y-3.5 text-sm">
+            <li>
+              <a
+                href={HOSPITAL_INFO.phoneHref}
+                className="flex items-start gap-3 text-slate-300 hover:text-white transition-colors"
+              >
+                <Phone className="w-4 h-4 text-teal-400 shrink-0 mt-0.5" />
+                <span>{HOSPITAL_INFO.phoneDisplay}</span>
+              </a>
             </li>
-
-            <li className="flex items-center gap-3 hover:text-white transition">
-              <span className="p-2 rounded-xl bg-blue-700 shadow-md">
-                <FaEnvelope size={13} />
-              </span>
-              info@mhchospital.com
+            <li>
+              <a
+                href={`mailto:${HOSPITAL_INFO.email}`}
+                className="flex items-start gap-3 text-slate-300 hover:text-white transition-colors break-all"
+              >
+                <Mail className="w-4 h-4 text-teal-400 shrink-0 mt-0.5" />
+                <span>{HOSPITAL_INFO.email}</span>
+              </a>
             </li>
-
-            <li className="flex items-center gap-3 hover:text-white transition leading-tight">
-              <span className="p-2 rounded-xl bg-blue-700 shadow-md">
-                <FaMapMarkerAlt size={13} />
-              </span>
-              Trichy, Tamil Nadu, India
+            <li>
+              <a
+                href={HOSPITAL_INFO.mapsLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-start gap-3 text-slate-300 hover:text-white transition-colors"
+              >
+                <MapPin className="w-4 h-4 text-teal-400 shrink-0 mt-0.5" />
+                <span>{HOSPITAL_INFO.address}</span>
+              </a>
             </li>
-
           </ul>
         </div>
 
         {/* Quick Links */}
-        <div>
-          <h4 className="text-lg font-bold text-cyan-400 mb-4">Quick Links</h4>
-
-          <ul className="space-y-3 text-sm text-blue-100">
+        <div className="lg:col-span-2 space-y-4">
+          <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
+            Hospital
+          </h4>
+          <ul className="space-y-2.5 text-sm">
             {[
               ["Home", "/"],
-              ["About", "/about"],
-              ["Departments", "/departments"],
-              ["Doctors", "/doctors"],
-              ["Contact", "/contact"],
+              ["About Us", "/about"],
+              ["Specialities", "/departments"],
+              ["Our Doctors", "/doctors"],
               ["Book Appointment", "/appointment"],
-            ].map(([label, link]) => (
-              <li key={label}>
+              ["Contact Us", "/contact"],
+            ].map(([label, to]) => (
+              <li key={to}>
                 <Link
-                  to={link}
-                  className="hover:text-white transition-all duration-300 hover:pl-1 block"
+                  to={to}
+                  className="text-slate-400 hover:text-teal-300 transition-colors"
                 >
                   {label}
                 </Link>
@@ -104,43 +105,42 @@ export default function Footer() {
           </ul>
         </div>
 
-        {/* Map Section */}
-        <div>
-          <h4 className="text-lg font-bold text-cyan-400 mb-4">Locate Us</h4>
-
-          <div className="rounded-2xl overflow-hidden shadow-xl border border-white/20 hover:shadow-cyan-500/30 transition-all">
+        {/* Location Map */}
+        <div className="lg:col-span-3 space-y-4">
+          <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
+            Locate Us
+          </h4>
+          <div className="rounded-xl overflow-hidden border border-white/10 bg-slate-900">
             <iframe
               title="MHC Hospital Location"
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.0716731711564!2d78.70681427480532!3d10.805822589344729!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baaf5ec3a24e03d%3A0x2b45aa49336663d5!2sDr.%20Murugan%27s%20Health%20Care%20Multi%20Speciality%20Hospital!5e0!3m2!1sen!2sin!4v1756304531441!5m2!1sen!2sin"
+              src={HOSPITAL_INFO.mapsEmbed}
               width="100%"
-              height="230"
+              height="180"
               allowFullScreen
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              className="border-0"
-            ></iframe>
+              className="border-0 block"
+            />
           </div>
         </div>
-
       </div>
 
-      {/* Bottom Bar */}
-      <div className="relative z-10 border-t border-white/10 bg-blue-950/40 backdrop-blur-md py-5 px-6 flex flex-col md:flex-row justify-between items-center text-xs text-white">
-
-        <p className="text-white">
-          © 2025 MHC Hospital. All Rights Reserved.
-        </p>
-
-        <a
-          href="#top"
-          className="group flex items-center gap-2 mt-3 md:mt-0 hover:text-white transition"
-        >
-          <FaArrowUp className="group-hover:-translate-y-1 transition" />
-          Back to Top
-        </a>
-
+      {/* Bottom Legal Bar */}
+      <div className="border-t border-white/10 bg-black/20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+          <p>
+            © {new Date().getFullYear()} {HOSPITAL_INFO.fullName}. All rights reserved.
+          </p>
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="inline-flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors"
+          >
+            <ArrowUp className="w-3.5 h-3.5" />
+            Back to Top
+          </button>
+        </div>
       </div>
-
     </footer>
   );
 }

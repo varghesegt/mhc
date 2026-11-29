@@ -1,178 +1,277 @@
 import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { Phone, Mail, MapPin, Send, MessageSquare } from "lucide-react";
+import { Link } from "react-router-dom";
+import {
+  Phone,
+  Mail,
+  MapPin,
+  Send,
+  MessageCircle,
+  Clock,
+  CalendarCheck,
+} from "lucide-react";
+import { HOSPITAL_INFO } from "../data/hospitalData";
 
-/* ===========================================================
-   MHC Hospital – Contact Page (Ultra Premium Design)
-   Designed by Varghese G T
-   =========================================================== */
 export default function Contact() {
-  const [form, setForm] = useState({ name: "", phone: "", message: "" });
+  const [form, setForm] = useState({
+    name: "",
+    phone: "",
+    subject: "General Inquiry",
+    message: "",
+  });
+  const [errorMsg, setErrorMsg] = useState("");
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!form.name || !form.phone || !form.message) {
-      alert("Please fill in all fields before sending.");
+    if (!form.name.trim() || !form.phone.trim() || !form.message.trim()) {
+      setErrorMsg("Please fill in your name, phone number, and message.");
       return;
     }
+    setErrorMsg("");
 
     const message = encodeURIComponent(
-      `💬 *New Inquiry from MHC Website*\n\n👤 Name: ${form.name}\n📞 Phone: ${form.phone}\n📝 Message: ${form.message}`
+      `New Inquiry — MHC Hospital Website\n\n` +
+        `Subject: ${form.subject}\n` +
+        `Name: ${form.name.trim()}\n` +
+        `Phone: ${form.phone.trim()}\n` +
+        `Message: ${form.message.trim()}`
     );
-    window.open(`https://wa.me/919092357100?text=${message}`, "_blank");
+    window.open(
+      `https://wa.me/${HOSPITAL_INFO.whatsappNumber}?text=${message}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
   };
 
   return (
-    <div className="relative overflow-hidden bg-gradient-to-b from-sky-50 via-white to-emerald-50 text-gray-900">
-      {/* Floating gradient glows */}
-      <div className="absolute -top-32 -left-20 w-[400px] h-[400px] bg-blue-400/20 blur-[160px] rounded-full" />
-      <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-emerald-400/20 blur-[160px] rounded-full" />
-
-      <section className="relative max-w-7xl mx-auto px-6 py-20 grid lg:grid-cols-2 gap-14 items-center">
-        {/* Contact Form */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          className="bg-white/90 backdrop-blur-xl border border-gray-100 rounded-3xl shadow-2xl p-10"
-        >
-          <h2 className="text-4xl font-extrabold text-blue-900 mb-3">
-            Get in Touch
-          </h2>
-          <p className="text-gray-600 mb-8">
-            Have a question or need an appointment? We’re here 24×7 to assist
-            you with any medical or service inquiry.
-          </p>
-
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1">
-                Your Name
-              </label>
-              <input
-                type="text"
-                name="name"
-                value={form.name}
-                onChange={handleChange}
-                placeholder="Enter full name"
-                className="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1">
-                Phone Number
-              </label>
-              <input
-                type="tel"
-                name="phone"
-                value={form.phone}
-                onChange={handleChange}
-                placeholder="Enter phone number"
-                className="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm outline-none focus:ring-2 focus:ring-emerald-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1">
-                Message
-              </label>
-              <textarea
-                name="message"
-                value={form.message}
-                onChange={handleChange}
-                placeholder="Type your message..."
-                className="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm h-28 outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
-              />
-            </div>
-
-            <motion.button
-              whileTap={{ scale: 0.97 }}
-              type="submit"
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold shadow-lg hover:from-emerald-700 hover:to-teal-700 transition-all"
-            >
-              <Send size={16} />
-              Send Message via WhatsApp
-            </motion.button>
-          </form>
-
-          {/* Quick Contact */}
-          <div className="mt-8 space-y-3 text-sm text-gray-700">
-            <p className="flex items-center gap-2">
-              <Phone size={16} className="text-emerald-600" />
-              <span>+91 80980 96555</span>
-            </p>
-            <p className="flex items-center gap-2">
-              <Mail size={16} className="text-emerald-600" />
-              <span>info@mhchospital.com</span>
-            </p>
-            <p className="flex items-center gap-2">
-              <MapPin size={16} className="text-emerald-600" />
-              <span>Trichy, Tamil Nadu, India</span>
+    <div className="bg-slate-50 text-slate-900 min-h-screen">
+      {/* Header */}
+      <section className="bg-brand-navy text-white py-16 border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-semibold uppercase tracking-wider mb-4">
+              24×7 Patient Support
+            </span>
+            <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight">
+              Get in Touch with MHC Hospital
+            </h1>
+            <p className="mt-4 text-slate-300 text-base sm:text-lg leading-relaxed">
+              Reach our reception desk for consultations, emergency assistance,
+              surgical inquiries, or hospital directions in Tiruchirappalli.
             </p>
           </div>
-
-          {/* WhatsApp CTA */}
-          <a
-            href="https://wa.me/919092357100?text=Hi%20MHC%20Hospital%2C%20I%20would%20like%20to%20book%20an%20appointment."
-            target="_blank"
-            rel="noreferrer"
-            className="mt-6 inline-flex items-center gap-2 text-emerald-600 font-semibold hover:text-emerald-700 transition"
-          >
-            <MessageSquare size={18} />
-            Chat with Us on WhatsApp
-          </a>
-        </motion.div>
-
-        {/* Embedded Map */}
-        <motion.div
-          initial={{ opacity: 0, x: 40 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8 }}
-          className="relative rounded-3xl overflow-hidden shadow-2xl border border-white/20"
-        >
-          <iframe
-            title="MHC Hospital Location"
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.0716731711564!2d78.70681427480532!3d10.805822589344729!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baaf5ec3a24e03d%3A0x2b45aa49336663d5!2sDr.%20Murugan%27s%20Health%20Care%20Multi%20Speciality%20Hospital!5e0!3m2!1sen!2sin!4v1756304531441!5m2!1sen!2sin"
-            allowFullScreen
-            loading="lazy"
-            className="w-full h-[500px] border-0"
-          ></iframe>
-
-          {/* Overlay Label */}
-          <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none" />
-          <div className="absolute bottom-4 left-4 text-white text-sm font-semibold">
-            📍 MHC Hospital – Trichy, Tamil Nadu
-          </div>
-        </motion.div>
+        </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="relative py-20 text-center bg-gradient-to-r from-blue-900 via-emerald-700 to-teal-600 text-white overflow-hidden">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="relative z-10 max-w-2xl mx-auto px-6"
-        >
-          <h3 className="text-3xl md:text-4xl font-extrabold mb-4">
-            Let’s Make Your Health Our Priority
-          </h3>
-          <p className="text-blue-100 mb-8">
-            Whether you have a query, need emergency help, or want to schedule a
-            check-up — we’re just one click away.
+      {/* Main Content */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div className="grid lg:grid-cols-12 gap-8 items-start">
+          {/* Contact Form */}
+          <div className="lg:col-span-6 bg-white rounded-3xl border border-slate-200 shadow-card p-7 sm:p-9">
+            <h2 className="text-2xl font-extrabold text-brand-navy">
+              Send an Inquiry
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-600">
+              Our care coordinators respond promptly via WhatsApp and phone.
+            </p>
+
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Your Name *
+                  </label>
+                  <input
+                    type="text"
+                    name="name"
+                    required
+                    value={form.name}
+                    onChange={handleChange}
+                    placeholder="Enter full name"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Phone Number *
+                  </label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    required
+                    value={form.phone}
+                    onChange={handleChange}
+                    placeholder="+91 98765 43210"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Inquiry Type
+                </label>
+                <select
+                  name="subject"
+                  value={form.subject}
+                  onChange={handleChange}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+                >
+                  <option value="General Inquiry">General Inquiry</option>
+                  <option value="Outpatient Appointment">Outpatient Appointment</option>
+                  <option value="Emergency / Admission">Emergency / Admission</option>
+                  <option value="Health Checkup / Diagnostics">Health Checkup / Diagnostics</option>
+                  <option value="Feedback">Patient Feedback</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Message *
+                </label>
+                <textarea
+                  name="message"
+                  required
+                  rows={4}
+                  value={form.message}
+                  onChange={handleChange}
+                  placeholder="How can our team assist you?"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 resize-none"
+                />
+              </div>
+
+              {errorMsg && (
+                <p className="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5">
+                  {errorMsg}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                className="w-full py-3.5 rounded-xl bg-brand-teal hover:bg-teal-700 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2"
+              >
+                <Send className="w-4 h-4" />
+                Send via WhatsApp
+              </button>
+            </form>
+          </div>
+
+          {/* Direct Details & Map */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="grid sm:grid-cols-2 gap-4">
+              <a
+                href={HOSPITAL_INFO.phoneHref}
+                className="bg-white rounded-2xl border border-slate-200 shadow-card p-5 hover:border-teal-300 transition-colors flex items-start gap-3.5"
+              >
+                <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                  <Phone className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">
+                    24×7 Helpline
+                  </p>
+                  <p className="font-heading font-bold text-sm text-brand-navy mt-0.5">
+                    {HOSPITAL_INFO.phoneDisplay}
+                  </p>
+                </div>
+              </a>
+
+              <a
+                href={`https://wa.me/${HOSPITAL_INFO.whatsappNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-white rounded-2xl border border-slate-200 shadow-card p-5 hover:border-teal-300 transition-colors flex items-start gap-3.5"
+              >
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                  <MessageCircle className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">
+                    WhatsApp Desk
+                  </p>
+                  <p className="font-heading font-bold text-sm text-brand-navy mt-0.5">
+                    Chat with Reception
+                  </p>
+                </div>
+              </a>
+
+              <a
+                href={`mailto:${HOSPITAL_INFO.email}`}
+                className="bg-white rounded-2xl border border-slate-200 shadow-card p-5 hover:border-teal-300 transition-colors flex items-start gap-3.5"
+              >
+                <div className="w-10 h-10 rounded-xl bg-blue-50 text-brand-navy flex items-center justify-center shrink-0">
+                  <Mail className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-slate-500">Email</p>
+                  <p className="font-heading font-bold text-sm text-brand-navy mt-0.5 break-all">
+                    {HOSPITAL_INFO.email}
+                  </p>
+                </div>
+              </a>
+
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-card p-5 flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-slate-100 text-brand-navy flex items-center justify-center shrink-0">
+                  <Clock className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">Hours</p>
+                  <p className="font-heading font-bold text-sm text-brand-navy mt-0.5">
+                    24×7 Emergency Open
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-3xl border border-slate-200 shadow-card overflow-hidden">
+              <div className="p-5 border-b border-slate-100 flex items-start gap-3">
+                <MapPin className="w-5 h-5 text-teal-600 shrink-0 mt-0.5" />
+                <div>
+                  <h3 className="font-heading font-bold text-sm text-brand-navy">
+                    {HOSPITAL_INFO.fullName}
+                  </h3>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    {HOSPITAL_INFO.address}
+                  </p>
+                </div>
+              </div>
+              <iframe
+                title="MHC Hospital Location"
+                src={HOSPITAL_INFO.mapsEmbed}
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="w-full h-[320px] border-0 block"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Bottom CTA */}
+      <section className="bg-teal-800 text-white py-14">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-2xl sm:text-3xl font-extrabold">
+            Ready to Schedule Your Consultation?
+          </h2>
+          <p className="mt-2.5 text-teal-100 text-sm sm:text-base">
+            Book directly with any of our 30+ specialist doctors in just a few
+            clicks.
           </p>
-          <a
-            href="/appointment"
-            className="inline-block bg-white text-blue-900 font-semibold px-8 py-3 rounded-full shadow-lg hover:bg-blue-100 transition-all"
-          >
-            Book an Appointment
-          </a>
-        </motion.div>
+          <div className="mt-6">
+            <Link
+              to="/appointment"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-brand-navy font-semibold text-sm shadow-sm hover:bg-slate-100 transition-colors"
+            >
+              <CalendarCheck className="w-4 h-4" />
+              Book an Appointment
+            </Link>
+          </div>
+        </div>
       </section>
     </div>
   );

@@ -1,39 +1,19 @@
-import React, { useState, useEffect } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
-import { Calendar, Clock, Send, ChevronLeft, ArrowRight } from "lucide-react";
+import React, { useState, useEffect, useMemo } from "react";
+import { useSearchParams, Link } from "react-router-dom";
+import {
+  Calendar,
+  Clock,
+  Send,
+  ChevronLeft,
+  Phone,
+  MapPin,
+  ShieldCheck,
+  UserCheck,
+  X,
+} from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { DOCTORS, DOCTOR_CATEGORIES, HOSPITAL_INFO } from "../data/hospitalData";
 
-const doctors = {
-  murugan: {
-    name: "Dr. Murugan",
-    dept: "Cardiology",
-    image: "/images/doctor1.jpg",
-  },
-  sneha: {
-    name: "Dr. Sneha",
-    dept: "Pediatrics",
-    image: "/images/doctor2.jpg",
-  },
-  arun: {
-    name: "Dr. Arun",
-    dept: "Orthopedics",
-    image: "/images/doctor3.jpg",
-  },
-  keerthi: {
-    name: "Dr. Keerthi",
-    dept: "Dermatology",
-    image: "/images/doctor4.jpg",
-  },
-  vijay: {
-    name: "Dr. Vijay",
-    dept: "ENT",
-    image: "/images/doctor5.jpg",
-  },
-};
-
-/* =============================================================
-   ✅ Utilities
-============================================================= */
 const timeSlots = [
   "09:00 AM",
   "10:30 AM",
@@ -43,58 +23,100 @@ const timeSlots = [
   "06:00 PM",
 ];
 
-const todayISO = () => {
+const todayISO = () => new Date().toISOString().slice(0, 10);
+
+const maxDateISO = () => {
   const d = new Date();
-  d.setHours(0, 0, 0, 0);
+  d.setMonth(d.getMonth() + 2);
   return d.toISOString().slice(0, 10);
 };
 
-/* =============================================================
-   ✅ Confirmation Modal
-============================================================= */
-function ConfirmModal({ open, onClose, doctor, date, time, name, onConfirm }) {
+function ConfirmModal({
+  open,
+  onClose,
+  doctor,
+  department,
+  date,
+  time,
+  name,
+  phone,
+  onConfirm,
+}) {
   return (
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          onClick={onClose}
         >
-          <div
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-            onClick={onClose}
-          />
           <motion.div
-            className="relative bg-white/90 backdrop-blur-xl rounded-2xl shadow-xl border border-slate-200 p-6 w-full max-w-md"
-            initial={{ y: 40, opacity: 0 }}
+            onClick={(e) => e.stopPropagation()}
+            initial={{ y: 24, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 40, opacity: 0 }}
+            exit={{ y: 24, opacity: 0 }}
+            className="bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 w-full max-w-md relative"
           >
-            <h3 className="text-xl font-semibold text-slate-900 mb-2">
-              Confirm Appointment
+            <button
+              type="button"
+              aria-label="Close confirmation"
+              onClick={onClose}
+              className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+              Review Details
+            </span>
+            <h3 className="text-xl font-bold text-brand-navy mt-1">
+              Confirm Appointment Request
             </h3>
-            <p className="text-sm text-slate-600 mb-4">
-              {doctor?.name} — {doctor?.dept}
-              <br />
-              📅 {date} at ⏰ {time}
-            </p>
-            <p className="text-sm text-slate-700 mb-3">
-              Confirm booking for <strong>{name}</strong>?
-            </p>
-            <div className="flex gap-3">
+
+            <div className="mt-4 rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-sm">
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Doctor</span>
+                <span className="font-semibold text-brand-navy text-right">
+                  {doctor ? doctor.name : "Any Available Specialist"}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Department</span>
+                <span className="font-medium text-slate-800 text-right">
+                  {doctor ? doctor.dept : department === "All" ? "General Consultation" : department}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Date & Time</span>
+                <span className="font-medium text-teal-700 text-right">
+                  {date} • {time}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2 pt-2 border-t border-slate-200">
+                <span className="text-slate-500">Patient</span>
+                <span className="font-semibold text-slate-900 text-right">
+                  {name} ({phone})
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-6 flex gap-3">
               <button
+                type="button"
                 onClick={onClose}
-                className="flex-1 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 font-semibold text-sm text-slate-700"
+                className="flex-1 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 font-semibold text-sm text-slate-700 transition-colors"
               >
-                Cancel
+                Edit
               </button>
               <button
+                type="button"
                 onClick={onConfirm}
-                className="flex-1 py-2 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700 text-sm"
+                className="flex-1 py-2.5 rounded-xl bg-brand-teal hover:bg-teal-700 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-1.5"
               >
-                Confirm & Send
+                <Send className="w-4 h-4" />
+                Send via WhatsApp
               </button>
             </div>
           </motion.div>
@@ -104,29 +126,65 @@ function ConfirmModal({ open, onClose, doctor, date, time, name, onConfirm }) {
   );
 }
 
-/* =============================================================
-   ✅ Main Component
-============================================================= */
 export default function Appointment() {
   const [params] = useSearchParams();
-  const navigate = useNavigate();
-  const docId = params.get("doctor");
-  const doctor = doctors[docId] || null;
+  const docParam = params.get("doctor");
+  const deptParam = params.get("dept");
 
+  const initialDoctor = useMemo(() => {
+    if (!docParam) return null;
+    return (
+      DOCTORS.find(
+        (d) =>
+          d.slug === docParam ||
+          String(d.id) === String(docParam) ||
+          d.name.toLowerCase().includes(docParam.toLowerCase())
+      ) || null
+    );
+  }, [docParam]);
+
+  const [selectedDept, setSelectedDept] = useState(() => {
+    if (initialDoctor) return initialDoctor.category;
+    if (deptParam) {
+      const match = DOCTOR_CATEGORIES.find(
+        (c) =>
+          c.toLowerCase() === deptParam.toLowerCase() ||
+          c.toLowerCase().includes(deptParam.toLowerCase())
+      );
+      if (match) return match;
+    }
+    return "All";
+  });
+
+  const [selectedDoctorSlug, setSelectedDoctorSlug] = useState(
+    initialDoctor ? initialDoctor.slug : "any"
+  );
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
-  const [name, setName] = useState("");
-  const [modal, setModal] = useState(false);
+  const [notes, setNotes] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [modalOpen, setModalOpen] = useState(false);
 
-  const WHATSAPP_NUMBER = "919092357100";
+  const filteredDoctors = useMemo(() => {
+    if (selectedDept === "All") return DOCTORS;
+    return DOCTORS.filter((d) => d.category === selectedDept);
+  }, [selectedDept]);
 
-  // Redirect if no doctor is selected
   useEffect(() => {
-    if (!doctor) {
-      const timer = setTimeout(() => navigate("/doctors"), 1500);
-      return () => clearTimeout(timer);
+    if (
+      selectedDoctorSlug !== "any" &&
+      !filteredDoctors.some((d) => d.slug === selectedDoctorSlug)
+    ) {
+      setSelectedDoctorSlug("any");
     }
-  }, [doctor, navigate]);
+  }, [filteredDoctors, selectedDoctorSlug]);
+
+  const selectedDoctor = useMemo(
+    () => DOCTORS.find((d) => d.slug === selectedDoctorSlug) || null,
+    [selectedDoctorSlug]
+  );
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -135,8 +193,17 @@ export default function Appointment() {
     return "Good evening";
   };
 
-  const createMessage = () => {
-    const greeting = getGreeting();
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!name.trim() || !phone.trim() || !date || !time) {
+      setErrorMsg("Please enter patient name, phone number, preferred date, and time slot.");
+      return;
+    }
+    setErrorMsg("");
+    setModalOpen(true);
+  };
+
+  const handleConfirm = () => {
     const formattedDate = new Date(date).toLocaleDateString("en-IN", {
       weekday: "long",
       month: "short",
@@ -144,176 +211,301 @@ export default function Appointment() {
       year: "numeric",
     });
 
-    return (
-      `💚 *${greeting} ${doctor?.name}!* \n\n` +
-      `I’d like to request an *appointment booking*.\n\n` +
-      `━━━━━━━━━━━━━━━━━━━\n` +
-      `👨‍⚕️ *Doctor:* ${doctor?.name}\n` +
-      `🏥 *Department:* ${doctor?.dept}\n` +
-      `📅 *Preferred Date:* ${formattedDate}\n` +
-      `⏰ *Preferred Time:* ${time}\n` +
-      `━━━━━━━━━━━━━━━━━━━\n\n` +
-      `👤 *Patient Name:* ${name}\n`
+    const doctorLabel = selectedDoctor
+      ? selectedDoctor.name
+      : "Any Available Specialist";
+    const deptLabel = selectedDoctor
+      ? selectedDoctor.dept
+      : selectedDept === "All"
+      ? "General Outpatient Consultation"
+      : selectedDept;
+
+    const msg =
+      `Hello MHC Hospital, ${getGreeting()}!\n\n` +
+      `I would like to request an appointment booking:\n` +
+      `Doctor: ${doctorLabel}\n` +
+      `Department: ${deptLabel}\n` +
+      `Preferred Date: ${formattedDate}\n` +
+      `Preferred Time: ${time}\n` +
+      `Patient Name: ${name.trim()}\n` +
+      `Phone: ${phone.trim()}` +
+      (notes.trim() ? `\nReason / Notes: ${notes.trim()}` : "");
+
+    window.open(
+      `https://wa.me/${HOSPITAL_INFO.whatsappNumber}?text=${encodeURIComponent(msg)}`,
+      "_blank",
+      "noopener,noreferrer"
     );
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!doctor) return alert("Please select a doctor first.");
-    if (!date || !time || !name.trim()) {
-      alert("Please fill all fields before confirming.");
-      return;
-    }
-    setModal(true);
-  };
-
-  const handleConfirm = () => {
-    const msg = encodeURIComponent(createMessage());
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank");
-    setModal(false);
+    setModalOpen(false);
   };
 
   return (
-    <section className="relative min-h-screen flex flex-col items-center justify-center px-4 py-20">
-      {/* Background Glow */}
-      <div className="absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -top-32 -left-24 w-96 h-96 bg-emerald-300/30 blur-3xl rounded-full" />
-        <div className="absolute -bottom-32 -right-24 w-96 h-96 bg-sky-300/30 blur-3xl rounded-full" />
-      </div>
-
-      {/* Main Card */}
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="bg-white/90 backdrop-blur-xl border border-slate-200 rounded-3xl shadow-xl p-8 w-full max-w-3xl"
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <button
-            onClick={() => navigate("/doctors")}
-            className="flex items-center gap-1 text-sm text-slate-600 hover:text-slate-900"
+    <div className="bg-slate-50 min-h-screen">
+      {/* Header */}
+      <section className="bg-brand-navy text-white py-14 border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Link
+            to="/doctors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-300 hover:text-white mb-4"
           >
-            <ChevronLeft size={18} /> Back to Doctors
-          </button>
-          <h2 className="text-3xl font-extrabold text-emerald-700">
-            Book Appointment
-          </h2>
-        </div>
-
-        {/* Doctor Info */}
-        {doctor ? (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.4 }}
-            className="flex flex-col sm:flex-row gap-5 mb-8 bg-gradient-to-r from-emerald-50 to-sky-50 border border-emerald-100 rounded-xl p-4 shadow-inner"
-          >
-            <img
-              src={doctor.image}
-              alt={doctor.name}
-              className="w-full sm:w-40 h-40 object-cover rounded-xl border border-emerald-100 shadow"
-            />
-            <div className="flex-1 flex flex-col justify-center">
-              <h3 className="text-xl font-bold text-slate-900">
-                {doctor.name}
-              </h3>
-              <p className="text-sm text-slate-700">{doctor.dept}</p>
-              <button
-                onClick={() => navigate("/doctors")}
-                className="mt-3 w-fit text-xs text-emerald-700 font-semibold flex items-center gap-1 hover:text-emerald-900 transition"
-              >
-                Change Doctor <ArrowRight size={14} />
-              </button>
-            </div>
-          </motion.div>
-        ) : (
-          <p className="text-slate-600 text-center">
-            Redirecting to Doctors page...
+            <ChevronLeft className="w-4 h-4" />
+            Browse All Specialists
+          </Link>
+          <h1 className="text-3xl sm:text-4xl font-extrabold">
+            Book an Appointment
+          </h1>
+          <p className="mt-2 text-slate-300 text-sm sm:text-base max-w-2xl">
+            Select your department and preferred specialist, choose a date and
+            outpatient slot, and send your request directly to our reception
+            desk.
           </p>
-        )}
+        </div>
+      </section>
 
-        {/* Appointment Form */}
-        {doctor && (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            {/* Name */}
-            <div>
-              <label className="block text-sm font-semibold text-slate-800 mb-1">
-                Patient Full Name
-              </label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Enter full name"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500"
-              />
+      {/* Main Layout */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid lg:grid-cols-12 gap-8 items-start">
+          {/* Booking Form */}
+          <form
+            onSubmit={handleSubmit}
+            className="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-card p-6 sm:p-8 space-y-6"
+          >
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Speciality / Department
+                </label>
+                <select
+                  value={selectedDept}
+                  onChange={(e) => setSelectedDept(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                >
+                  {DOCTOR_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat === "All" ? "All Specialities" : cat}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Select Doctor
+                </label>
+                <select
+                  value={selectedDoctorSlug}
+                  onChange={(e) => setSelectedDoctorSlug(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                >
+                  <option value="any">Any Available Specialist</option>
+                  {filteredDoctors.map((d) => (
+                    <option key={d.id} value={d.slug}>
+                      {d.name} ({d.category})
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
-            {/* Date */}
-            <div>
-              <label className="block text-sm font-semibold text-slate-800 mb-1">
-                Preferred Date
-              </label>
-              <div className="flex items-center gap-2">
-                <Calendar size={18} className="text-emerald-600" />
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Patient Full Name *
+                </label>
                 <input
-                  type="date"
-                  min={todayISO()}
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500"
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Enter patient name"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Mobile Number *
+                </label>
+                <input
+                  type="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+91 98765 43210"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
               </div>
             </div>
 
-            {/* Time */}
             <div>
-              <label className="block text-sm font-semibold text-slate-800 mb-1">
-                Preferred Time
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Preferred Date *
               </label>
-              <div className="flex gap-2 flex-wrap">
-                {timeSlots.map((slot) => (
-                  <button
-                    key={slot}
-                    type="button"
-                    onClick={() => setTime(slot)}
-                    className={`px-4 py-1.5 rounded-full text-xs border transition-all ${
-                      time === slot
-                        ? "bg-emerald-600 text-white border-emerald-600"
-                        : "border-slate-300 text-slate-700 hover:bg-slate-100"
-                    }`}
-                  >
-                    <Clock size={12} className="inline mr-1" />
-                    {slot}
-                  </button>
-                ))}
+              <div className="relative flex items-center">
+                <Calendar className="w-4 h-4 text-teal-600 absolute left-3.5 pointer-events-none" />
+                <input
+                  type="date"
+                  required
+                  min={todayISO()}
+                  max={maxDateISO()}
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 pl-10 pr-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                />
               </div>
             </div>
 
-            {/* Submit */}
-            <motion.button
-              whileTap={{ scale: 0.97 }}
-              type="submit"
-              className="mt-4 flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md hover:from-emerald-700 hover:to-teal-700 transition-all"
-            >
-              <Send size={14} />
-              Send Booking Request via WhatsApp
-            </motion.button>
-          </form>
-        )}
-      </motion.div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-2">
+                Preferred Time Slot *
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                {timeSlots.map((slot) => {
+                  const active = time === slot;
+                  return (
+                    <button
+                      key={slot}
+                      type="button"
+                      onClick={() => setTime(slot)}
+                      className={`py-2.5 px-3 rounded-xl text-xs font-semibold border transition-colors flex items-center justify-center gap-1.5 ${
+                        active
+                          ? "bg-brand-teal text-white border-brand-teal shadow-sm"
+                          : "border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-300 hover:bg-teal-50/40"
+                      }`}
+                    >
+                      <Clock className="w-3.5 h-3.5" />
+                      {slot}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-      {/* Confirmation Modal */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Symptoms or Reason for Visit (optional)
+              </label>
+              <textarea
+                rows={3}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Briefly describe your concern or mention if this is a follow-up..."
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 resize-none"
+              />
+            </div>
+
+            {errorMsg && (
+              <p className="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5">
+                {errorMsg}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="w-full py-3.5 rounded-xl bg-brand-teal hover:bg-teal-700 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2"
+            >
+              <Send className="w-4 h-4" />
+              Review & Confirm Booking
+            </button>
+          </form>
+
+          {/* Summary Sidebar */}
+          <aside className="lg:col-span-5 space-y-5">
+            <div className="bg-white rounded-3xl border border-slate-200 shadow-card p-6">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                Selected Consultant
+              </span>
+
+              {selectedDoctor ? (
+                <div className="mt-4 flex items-center gap-4">
+                  {selectedDoctor.image ? (
+                    <img
+                      src={selectedDoctor.image}
+                      alt={selectedDoctor.name}
+                      className="w-20 h-20 rounded-2xl object-cover object-top border border-slate-200 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-brand-navy to-teal-700 text-white font-heading font-extrabold text-xl flex items-center justify-center shrink-0">
+                      {selectedDoctor.initials}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <h2 className="font-heading font-bold text-lg text-brand-navy">
+                      {selectedDoctor.name}
+                    </h2>
+                    <p className="text-xs font-semibold text-teal-700 mt-0.5">
+                      {selectedDoctor.degree}
+                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {selectedDoctor.dept}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-4 flex items-center gap-4">
+                  <div className="w-16 h-16 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                    <UserCheck className="w-7 h-7" />
+                  </div>
+                  <div>
+                    <h2 className="font-heading font-bold text-base text-brand-navy">
+                      Any Available Specialist
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {selectedDept === "All"
+                        ? "Our outpatient triage desk will assign the right specialist."
+                        : `Department: ${selectedDept}`}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="bg-white rounded-3xl border border-slate-200 shadow-card p-6 space-y-4">
+              <h3 className="font-heading font-bold text-base text-brand-navy">
+                Hospital Desk Information
+              </h3>
+
+              <div className="space-y-3 text-sm text-slate-600">
+                <p className="flex items-start gap-3">
+                  <Clock className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+                  <span>{HOSPITAL_INFO.hours}</span>
+                </p>
+                <p className="flex items-start gap-3">
+                  <MapPin className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+                  <span>{HOSPITAL_INFO.address}</span>
+                </p>
+                <p className="flex items-start gap-3">
+                  <ShieldCheck className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+                  <span>
+                    Instant confirmation sent via WhatsApp reception desk. For
+                    urgent emergencies, please call directly.
+                  </span>
+                </p>
+              </div>
+
+              <a
+                href={HOSPITAL_INFO.phoneHref}
+                className="w-full py-2.5 px-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-brand-navy font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
+              >
+                <Phone className="w-4 h-4 text-teal-600" />
+                Call Helpline: {HOSPITAL_INFO.phoneDisplay}
+              </a>
+            </div>
+          </aside>
+        </div>
+      </section>
+
       <ConfirmModal
-        open={modal}
-        onClose={() => setModal(false)}
-        doctor={doctor}
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        doctor={selectedDoctor}
+        department={selectedDept}
         date={date}
         time={time}
         name={name}
+        phone={phone}
         onConfirm={handleConfirm}
       />
-    </section>
+    </div>
   );
 }

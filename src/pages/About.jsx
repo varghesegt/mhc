@@ -1,262 +1,265 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import {
+  HeartHandshake,
+  Compass,
+  ArrowRight,
+  CalendarCheck,
+  CheckCircle2,
+  Award,
+} from "lucide-react";
+import { HOSPITAL_INFO, HOSPITAL_STATS, FOUNDERS } from "../data/hospitalData";
 
-/* ===========================================================
-   MHC Hospital – Ultra Premium "About" Page
-   Designed & Authored by Varghese G T
-   =========================================================== */
+function Counter({ end, suffix = "" }) {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    let current = 0;
+    const steps = 40;
+    const increment = end / steps;
+    const timer = setInterval(() => {
+      current += increment;
+      if (current >= end) {
+        setCount(end);
+        clearInterval(timer);
+      } else {
+        setCount(Math.floor(current));
+      }
+    }, 28);
+    return () => clearInterval(timer);
+  }, [end]);
+
+  return (
+    <span>
+      {count.toLocaleString()}
+      {suffix}
+    </span>
+  );
+}
 
 export default function About() {
-  /* ─────────────────────────────
-     Stats Section Data
-  ───────────────────────────── */
-  const stats = [
-    { id: 1, number: 15000, label: "Patients Treated" },
-    { id: 2, number: 120, label: "Expert Doctors" },
-    { id: 3, number: 25, label: "Years of Excellence" },
-    { id: 4, number: 50, label: "Medical Specialities" },
-  ];
-
-  /* ─────────────────────────────
-     Leadership Data
-  ───────────────────────────── */
-  const leaders = [
-    {
-      id: 1,
-      name: "Dr. Murugan",
-      title: "Chief Medical Director",
-      desc: "The visionary behind MHC’s clinical ecosystem — Dr. Murugan’s leadership fuses innovation with compassion, setting new benchmarks in multidisciplinary care.",
-      img: "/images/leaders/murugan.jpg",
-    },
-    {
-      id: 2,
-      name: "Dr. Sundaravel",
-      title: "Founder & Visionary",
-      desc: "Founder of MHC Hospital and architect of its legacy — Dr. Sundaravel blends empathy, technology, and ethics to build India’s next-gen healthcare revolution.",
-      img: "/images/leaders/sundaravel.jpg",
-    },
-    {
-      id: 3,
-      name: "Dr. Lavanya",
-      title: "Co-Founder & Operations Head",
-      desc: "An advocate of precision and compassion, Dr. Lavanya ensures every MHC process embodies warmth, quality, and operational brilliance.",
-      img: "/images/leaders/lavanya.jpg",
-    },
-  ];
-
-  /* ─────────────────────────────
-     Animated Counter Helper
-  ───────────────────────────── */
-  const Counter = ({ end }) => {
-    const [count, setCount] = useState(0);
-    useEffect(() => {
-      let start = 0;
-      const dur = 1500;
-      const increment = end / (dur / 30);
-      const timer = setInterval(() => {
-        start += increment;
-        if (start >= end) {
-          setCount(end);
-          clearInterval(timer);
-        } else setCount(Math.floor(start));
-      }, 30);
-      return () => clearInterval(timer);
-    }, [end]);
-    return count.toLocaleString();
-  };
-
-  /* ─────────────────────────────
-     JSX
-  ───────────────────────────── */
   return (
-    <div className="relative overflow-hidden bg-gradient-to-b from-sky-50 via-white to-emerald-50 text-gray-900">
-      {/* Floating Gradient Backgrounds */}
-      <div className="absolute -top-32 -left-20 w-[500px] h-[500px] bg-emerald-300/30 blur-[180px] rounded-full animate-pulse" />
-      <div className="absolute bottom-0 right-0 w-[600px] h-[600px] bg-sky-300/25 blur-[200px] rounded-full animate-pulse" />
-
-      {/* Decorative particles */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(16,185,129,0.05)_0,transparent_40%),radial-gradient(circle_at_80%_80%,rgba(37,99,235,0.05)_0,transparent_40%)]" />
-
-      {/* Hero Section */}
-      <section className="relative flex flex-col justify-center items-center text-center h-[80vh] px-6 overflow-hidden">
-        <motion.div
-          initial={{ opacity: 0, y: 80 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1 }}
-          className="z-10"
-        >
-          <h1 className="text-5xl md:text-7xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-900 via-emerald-500 to-teal-600 drop-shadow-xl leading-tight">
-            About MHC Hospital
-          </h1>
-          <p className="mt-6 max-w-3xl mx-auto text-gray-700 text-lg md:text-xl leading-relaxed">
-            Transforming healthcare through empathy, innovation, and excellence
-            — MHC Hospital redefines what it means to heal.
-          </p>
-        </motion.div>
-
-        {/* Animated Glowing Orb */}
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1.3, opacity: 0.4 }}
-          transition={{ repeat: Infinity, duration: 6, repeatType: "mirror" }}
-          className="absolute w-[500px] h-[500px] bg-gradient-to-r from-emerald-300 to-blue-300 rounded-full blur-3xl opacity-20"
-        />
+    <div className="bg-slate-50 text-slate-900">
+      {/* Page Header */}
+      <section className="bg-brand-navy text-white py-16 lg:py-20 border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-semibold uppercase tracking-wider mb-4">
+              About Us
+            </span>
+            <h1 className="text-3xl sm:text-5xl font-extrabold text-white leading-tight">
+              Healing with Clinical Precision & Genuine Empathy
+            </h1>
+            <p className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed">
+              {HOSPITAL_INFO.fullName} is committed to delivering dependable,
+              multi-speciality healthcare across Tiruchirappalli and surrounding
+              districts.
+            </p>
+          </div>
+        </div>
       </section>
 
-      {/* Brand Story Section */}
-      <section className="max-w-7xl mx-auto px-6 py-24">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
-          <motion.img
-            whileInView={{ opacity: 1, x: 0 }}
-            initial={{ opacity: 0, x: -80 }}
-            transition={{ duration: 0.8 }}
-            src="/images/hospital-building.png"
-            alt="MHC Building"
-            className="rounded-3xl shadow-2xl border border-white/40 object-cover"
-          />
+      {/* Brand Story & Hospital Building */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div className="grid lg:grid-cols-12 gap-12 items-center">
           <motion.div
-            whileInView={{ opacity: 1, x: 0 }}
-            initial={{ opacity: 0, x: 80 }}
-            transition={{ duration: 0.8 }}
-            className="space-y-6"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="lg:col-span-6"
           >
-            <h2 className="text-4xl font-extrabold text-blue-900 leading-tight">
-              A Legacy of Care. A Future of Innovation.
+            <div className="rounded-3xl overflow-hidden border border-slate-200 shadow-card bg-white">
+              <img
+                src="/images/hospital-building.png"
+                alt="Dr. Murugan’s Health Care Multi Speciality Hospital Building"
+                className="w-full h-auto object-cover"
+              />
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="lg:col-span-6 space-y-5"
+          >
+            <span className="text-xs font-bold uppercase tracking-widest text-teal-700">
+              Our Story
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-navy leading-tight">
+              A Legacy of Care. A Future of Clinical Excellence.
             </h2>
-            <p className="text-gray-700 leading-relaxed text-lg">
-              Founded with the belief that healthcare should blend technology
-              and humanity, MHC Hospital stands as a sanctuary of healing where
-              compassion meets clinical excellence.
+            <p className="text-slate-600 text-base leading-relaxed">
+              Founded on the principle that specialized medical care should be
+              both modern and approachable, MHC Hospital serves as a comprehensive
+              centre for preventive medicine, complex surgeries, and critical
+              care recovery.
             </p>
-            <p className="text-gray-700 leading-relaxed text-lg">
-              From multi-speciality treatments to advanced AI-powered diagnostics,
-              our institution continues to pioneer holistic well-being for every
-              patient we serve.
+            <p className="text-slate-600 text-base leading-relaxed">
+              Every department collaborates seamlessly — from rapid diagnostics
+              and perioperative anaesthesia to post-operative rehabilitation — so
+              patients and families experience clarity and reassurance at every
+              step.
             </p>
+
+            <div className="pt-2 grid sm:grid-cols-2 gap-3">
+              {[
+                "19 Integrated Specialities",
+                "Round-the-Clock ICU & Trauma",
+                "Patient-First Nursing Team",
+                "Transparent, Ethical Guidance",
+              ].map((point) => (
+                <div key={point} className="flex items-center gap-2 text-sm text-slate-700">
+                  <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0" />
+                  <span>{point}</span>
+                </div>
+              ))}
+            </div>
           </motion.div>
         </div>
       </section>
 
-      {/* Mission + Vision */}
-      <section className="max-w-7xl mx-auto px-6 py-24 grid md:grid-cols-2 gap-12">
-        <motion.div
-          whileInView={{ opacity: 1, y: 0 }}
-          initial={{ opacity: 0, y: 40 }}
-          transition={{ duration: 0.7 }}
-          className="p-10 bg-white/90 backdrop-blur-xl border border-gray-100 rounded-3xl shadow-lg hover:shadow-2xl transition"
-        >
-          <h3 className="text-3xl font-extrabold text-blue-900 mb-4">
-            Our Mission
-          </h3>
-          <p className="text-gray-700 leading-relaxed">
-            To provide equitable, innovative, and compassionate healthcare
-            through world-class expertise, cutting-edge infrastructure, and a
-            human-first approach that treats every patient like family.
-          </p>
-        </motion.div>
+      {/* Mission & Vision */}
+      <section className="bg-white border-y border-slate-200/80 py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-8">
+          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-8 sm:p-10">
+            <div className="w-12 h-12 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center mb-6">
+              <HeartHandshake className="w-6 h-6" />
+            </div>
+            <h3 className="text-2xl font-extrabold text-brand-navy mb-3">
+              Our Mission
+            </h3>
+            <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
+              To deliver equitable, evidence-based, and compassionate healthcare
+              through experienced clinicians, modern hospital infrastructure,
+              and a human-first culture that treats every patient with dignity.
+            </p>
+          </div>
 
-        <motion.div
-          whileInView={{ opacity: 1, y: 0 }}
-          initial={{ opacity: 0, y: 40 }}
-          transition={{ duration: 0.7, delay: 0.2 }}
-          className="p-10 bg-white/90 backdrop-blur-xl border border-gray-100 rounded-3xl shadow-lg hover:shadow-2xl transition"
-        >
-          <h3 className="text-3xl font-extrabold text-blue-900 mb-4">
-            Our Vision
-          </h3>
-          <p className="text-gray-700 leading-relaxed">
-            To emerge as a global beacon of healthcare excellence, where
-            innovation and integrity redefine patient experience and
-            sustainability in medical care.
-          </p>
-        </motion.div>
-      </section>
-
-      {/* Achievements / Milestones */}
-      <section className="max-w-7xl mx-auto px-6 py-24 text-center">
-        <h3 className="text-3xl md:text-4xl font-extrabold mb-12 bg-gradient-to-r from-emerald-500 to-blue-600 bg-clip-text text-transparent">
-          Our Milestones
-        </h3>
-        <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-10">
-          {stats.map((s, i) => (
-            <motion.div
-              key={s.id}
-              whileInView={{ opacity: 1, y: 0 }}
-              initial={{ opacity: 0, y: 40 }}
-              transition={{ duration: 0.6, delay: i * 0.2 }}
-              className="rounded-3xl bg-white/80 backdrop-blur-md border border-gray-100 shadow-lg p-10 hover:shadow-2xl transition"
-            >
-              <h4 className="text-5xl font-extrabold text-blue-700 mb-2">
-                <Counter end={s.number} />
-              </h4>
-              <p className="text-gray-700 font-medium">{s.label}</p>
-            </motion.div>
-          ))}
+          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-8 sm:p-10">
+            <div className="w-12 h-12 rounded-xl bg-blue-50 text-brand-navy flex items-center justify-center mb-6">
+              <Compass className="w-6 h-6" />
+            </div>
+            <h3 className="text-2xl font-extrabold text-brand-navy mb-3">
+              Our Vision
+            </h3>
+            <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
+              To stand as a regional benchmark in multi-speciality medicine —
+              where clinical safety, continuous innovation, and ethical integrity
+              redefine patient trust and recovery outcomes.
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* Leadership */}
-      <section className="max-w-7xl mx-auto px-6 py-24">
-        <h3 className="text-3xl md:text-4xl font-extrabold text-center mb-16 bg-clip-text text-transparent bg-gradient-to-r from-blue-800 via-emerald-500 to-blue-600">
-          Leadership Team
-        </h3>
+      {/* Milestones */}
+      <section className="bg-brand-navy text-white py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-xl mx-auto mb-12">
+            <span className="text-xs font-bold uppercase tracking-widest text-emerald-300">
+              Milestones
+            </span>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold">
+              Our Clinical Impact
+            </h2>
+          </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-12">
-          {leaders.map((lead, i) => (
-            <motion.div
-              key={lead.id}
-              whileInView={{ opacity: 1, y: 0 }}
-              initial={{ opacity: 0, y: 40 }}
-              transition={{ duration: 0.8, delay: i * 0.2 }}
-              whileHover={{
-                scale: 1.05,
-                boxShadow:
-                  "0 25px 50px rgba(0, 128, 255, 0.25), 0 0 30px rgba(16, 185, 129, 0.35)",
-              }}
-              className="relative bg-white/90 backdrop-blur-2xl rounded-3xl border border-gray-200 shadow-xl p-8 text-center transition-all"
-            >
-              <div className="relative w-36 h-36 mx-auto mb-6 rounded-full overflow-hidden border-4 border-emerald-400 shadow-md">
-                <img
-                  src={lead.img}
-                  alt={lead.name}
-                  className="object-cover w-full h-full"
-                />
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {HOSPITAL_STATS.map((stat) => (
+              <div
+                key={stat.id}
+                className="rounded-2xl bg-white/5 border border-white/10 p-7 text-center"
+              >
+                <div className="font-heading text-4xl sm:text-5xl font-extrabold text-white">
+                  <Counter end={stat.number} suffix={stat.suffix} />
+                </div>
+                <p className="mt-2 text-base font-semibold text-slate-100">
+                  {stat.label}
+                </p>
+                <p className="mt-1 text-xs text-slate-400">{stat.note}</p>
               </div>
-              <h4 className="text-2xl font-bold text-blue-900">{lead.name}</h4>
-              <p className="text-emerald-600 text-sm font-semibold mb-3">
-                {lead.title}
-              </p>
-              <p className="text-gray-700 text-sm leading-relaxed">
-                {lead.desc}
-              </p>
-            </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Leadership Team (Clean Monogram Cards — Zero Empty Photo Boxes) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div className="text-center max-w-2xl mx-auto mb-14">
+          <span className="text-xs font-bold uppercase tracking-widest text-teal-700">
+            Governance & Stewardship
+          </span>
+          <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-brand-navy">
+            Leadership Team
+          </h2>
+          <p className="mt-3 text-slate-600 text-sm sm:text-base">
+            The clinical directors and founders shaping MHC’s standards of care.
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-7">
+          {FOUNDERS.map((lead) => (
+            <div
+              key={lead.id}
+              className="rounded-2xl bg-white border border-slate-200 shadow-card p-7 flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-6">
+                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-navy to-teal-700 text-white font-heading font-extrabold text-xl flex items-center justify-center shadow-sm">
+                    {lead.initials}
+                  </div>
+                  <Award className="w-5 h-5 text-teal-600" />
+                </div>
+
+                <h3 className="text-xl font-bold text-brand-navy">{lead.name}</h3>
+                <p className="text-sm font-semibold text-teal-700 mt-0.5">
+                  {lead.role}
+                </p>
+                <p className="mt-4 text-sm text-slate-600 leading-relaxed">
+                  {lead.desc}
+                </p>
+              </div>
+
+              <div className="mt-6 pt-4 border-t border-slate-100">
+                <span className="text-xs font-semibold text-slate-500">
+                  {lead.tag}
+                </span>
+              </div>
+            </div>
           ))}
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="relative py-24 text-center text-white bg-gradient-to-r from-blue-900 via-emerald-700 to-teal-600 overflow-hidden">
-        <div className="absolute inset-0 bg-[url('/images/pattern.svg')] opacity-10"></div>
-        <motion.div
-          whileInView={{ opacity: 1, y: 0 }}
-          initial={{ opacity: 0, y: 40 }}
-          transition={{ duration: 0.8 }}
-          className="relative z-10 max-w-2xl mx-auto px-6"
-        >
-          <h3 className="text-3xl md:text-4xl font-extrabold mb-4">
-            Experience Care That Heals Beyond Medicine
-          </h3>
-          <p className="text-blue-100 mb-8 leading-relaxed">
-            MHC Hospital isn’t just a facility - it’s a family that heals with
-            heart, guided by science, and powered by innovation.
+      {/* Bottom CTA */}
+      <section className="bg-teal-800 text-white py-16">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-2xl sm:text-4xl font-extrabold">
+            Care That Combines Expertise with Heart
+          </h2>
+          <p className="mt-3 text-teal-100 text-sm sm:text-base max-w-2xl mx-auto">
+            Schedule an outpatient consultation or connect with our specialists
+            across 19 clinical departments.
           </p>
-          <a
-            href="/appointment"
-            className="inline-block bg-white text-blue-900 font-semibold px-8 py-3 rounded-full shadow-lg hover:bg-blue-100 transition-all"
-          >
-            Book an Appointment
-          </a>
-        </motion.div>
+          <div className="mt-7 flex flex-wrap justify-center gap-3.5">
+            <Link
+              to="/appointment"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-brand-navy font-semibold text-sm shadow-sm hover:bg-slate-100 transition-colors"
+            >
+              <CalendarCheck className="w-4 h-4" />
+              Book an Appointment
+            </Link>
+            <Link
+              to="/doctors"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-teal-700 hover:bg-teal-600 text-white border border-teal-500/50 font-semibold text-sm transition-colors"
+            >
+              Explore Specialists
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
       </section>
     </div>
   );

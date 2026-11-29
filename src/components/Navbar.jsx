@@ -1,292 +1,354 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { HiMenuAlt3, HiX } from "react-icons/hi";
+import { AnimatePresence, motion } from "framer-motion";
 import {
-  FaHome,
-  FaInfoCircle,
-  FaUserMd,
-  FaHospitalSymbol,
-  FaPhoneAlt,
-  FaCalendarCheck,
-  FaSearch,
-} from "react-icons/fa";
+  Search,
+  Phone,
+  MapPin,
+  CalendarCheck,
+  Menu,
+  X,
+  ArrowRight,
+  Clock,
+} from "lucide-react";
+import { HOSPITAL_INFO, SEARCHABLE_ITEMS } from "../data/hospitalData";
+
+const navLinks = [
+  { name: "Home", to: "/" },
+  { name: "About", to: "/about" },
+  { name: "Specialities", to: "/departments" },
+  { name: "Doctors", to: "/doctors" },
+  { name: "Contact", to: "/contact" },
+];
 
 export default function Navbar() {
-  const [open, setOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const searchInputRef = useRef(null);
   const navigate = useNavigate();
 
- const searchableData = [
-    /* ================= Cardiology ================= */
-    { type: "Disease", name: "Cardiac Arrest", link: "/doctors/john-smith" },
-    { type: "Disease", name: "Heart Attack", link: "/doctors/john-smith" },
-    { type: "Disease", name: "Arrhythmia", link: "/doctors/john-smith" },
-    { type: "Organ", name: "Heart", link: "/doctors/john-smith" },
-    { type: "Department", name: "Cardiology", link: "/doctors/john-smith" },
-    { type: "Doctor", name: "Dr. John Smith (Cardiologist)", link: "/doctors/john-smith" },
-
-    /* ================= Neurology ================= */
-    { type: "Disease", name: "Stroke", link: "/doctors/anita-reddy" },
-    { type: "Disease", name: "Epilepsy", link: "/doctors/anita-reddy" },
-    { type: "Disease", name: "Migraine", link: "/doctors/anita-reddy" },
-    { type: "Organ", name: "Brain", link: "/doctors/anita-reddy" },
-    { type: "Department", name: "Neurology", link: "/doctors/anita-reddy" },
-    { type: "Doctor", name: "Dr. Anita Reddy (Neurologist)", link: "/doctors/anita-reddy" },
-
-    /* ================= Pulmonology ================= */
-    { type: "Disease", name: "Asthma", link: "/doctors/rahul-mehta" },
-    { type: "Disease", name: "COPD", link: "/doctors/rahul-mehta" },
-    { type: "Disease", name: "Pneumonia", link: "/doctors/rahul-mehta" },
-    { type: "Organ", name: "Lungs", link: "/doctors/rahul-mehta" },
-    { type: "Department", name: "Pulmonology", link: "/doctors/rahul-mehta" },
-    { type: "Doctor", name: "Dr. Rahul Mehta (Pulmonologist)", link: "/doctors/rahul-mehta" },
-
-    /* ================= Endocrinology ================= */
-    { type: "Disease", name: "Diabetes", link: "/doctors/priya-patel" },
-    { type: "Disease", name: "Thyroid Disorder", link: "/doctors/priya-patel" },
-    { type: "Disease", name: "Hormonal Imbalance", link: "/doctors/priya-patel" },
-    { type: "Organ", name: "Pancreas", link: "/doctors/priya-patel" },
-    { type: "Department", name: "Endocrinology", link: "/doctors/priya-patel" },
-    { type: "Doctor", name: "Dr. Priya Patel (Endocrinologist)", link: "/doctors/priya-patel" },
-
-    /* ================= Orthopedics ================= */
-    { type: "Disease", name: "Arthritis", link: "/doctors/amit-kapoor" },
-    { type: "Disease", name: "Fracture", link: "/doctors/amit-kapoor" },
-    { type: "Disease", name: "Osteoporosis", link: "/doctors/amit-kapoor" },
-    { type: "Organ", name: "Bones", link: "/doctors/amit-kapoor" },
-    { type: "Department", name: "Orthopedics", link: "/doctors/amit-kapoor" },
-    { type: "Doctor", name: "Dr. Amit Kapoor (Orthopedic Surgeon)", link: "/doctors/amit-kapoor" },
-
-    /* ================= Oncology ================= */
-    { type: "Disease", name: "Cancer", link: "/doctors/neha-sharma" },
-    { type: "Disease", name: "Leukemia", link: "/doctors/neha-sharma" },
-    { type: "Disease", name: "Breast Cancer", link: "/doctors/neha-sharma" },
-    { type: "Organ", name: "Tumor", link: "/doctors/neha-sharma" },
-    { type: "Department", name: "Oncology", link: "/doctors/neha-sharma" },
-    { type: "Doctor", name: "Dr. Neha Sharma (Oncologist)", link: "/doctors/neha-sharma" },
-
-    /* ================= Pediatrics ================= */
-    { type: "Disease", name: "Chickenpox", link: "/doctors/sameer-khan" },
-    { type: "Disease", name: "Measles", link: "/doctors/sameer-khan" },
-    { type: "Disease", name: "Asthma in Children", link: "/doctors/sameer-khan" },
-    { type: "Organ", name: "Child Health", link: "/doctors/sameer-khan" },
-    { type: "Department", name: "Pediatrics", link: "/doctors/sameer-khan" },
-    { type: "Doctor", name: "Dr. Sameer Khan (Pediatrician)", link: "/doctors/sameer-khan" },
-
-    /* ================= Ophthalmology ================= */
-    { type: "Disease", name: "Cataract", link: "/doctors/rashmi-verma" },
-    { type: "Disease", name: "Glaucoma", link: "/doctors/rashmi-verma" },
-    { type: "Disease", name: "Conjunctivitis", link: "/doctors/rashmi-verma" },
-    { type: "Organ", name: "Eye", link: "/doctors/rashmi-verma" },
-    { type: "Department", name: "Ophthalmology", link: "/doctors/rashmi-verma" },
-    { type: "Doctor", name: "Dr. Rashmi Verma (Eye Specialist)", link: "/doctors/rashmi-verma" },
-
-    /* ================= ENT ================= */
-    { type: "Disease", name: "Ear Infection", link: "/doctors/rohit-banerjee" },
-    { type: "Disease", name: "Sinusitis", link: "/doctors/rohit-banerjee" },
-    { type: "Disease", name: "Tonsillitis", link: "/doctors/rohit-banerjee" },
-    { type: "Organ", name: "Ear", link: "/doctors/rohit-banerjee" },
-    { type: "Organ", name: "Nose", link: "/doctors/rohit-banerjee" },
-    { type: "Organ", name: "Throat", link: "/doctors/rohit-banerjee" },
-    { type: "Department", name: "ENT", link: "/doctors/rohit-banerjee" },
-    { type: "Doctor", name: "Dr. Rohit Banerjee (ENT Specialist)", link: "/doctors/rohit-banerjee" },
-
-    /* ================= Dermatology ================= */
-    { type: "Disease", name: "Acne", link: "/doctors/poonam-gupta" },
-    { type: "Disease", name: "Eczema", link: "/doctors/poonam-gupta" },
-    { type: "Disease", name: "Psoriasis", link: "/doctors/poonam-gupta" },
-    { type: "Organ", name: "Skin", link: "/doctors/poonam-gupta" },
-    { type: "Department", name: "Dermatology", link: "/doctors/poonam-gupta" },
-    { type: "Doctor", name: "Dr. Poonam Gupta (Dermatologist)", link: "/doctors/poonam-gupta" },
-  ];
-
-  const navLinks = [
-    { name: "Home", to: "/", icon: <FaHome /> },
-    { name: "About", to: "/about", icon: <FaInfoCircle /> },
-    { name: "Departments", to: "/departments", icon: <FaHospitalSymbol /> },
-    { name: "Doctors", to: "/doctors", icon: <FaUserMd /> },
-    { name: "Contact", to: "/contact", icon: <FaPhoneAlt /> },
-  ];
-
-  // Filter search results
   const filteredResults =
     query.trim() === ""
       ? []
-      : searchableData.filter((item) =>
-          item.name.toLowerCase().includes(query.toLowerCase())
-        );
+      : SEARCHABLE_ITEMS.filter((item) =>
+          item.keywords.includes(query.toLowerCase().trim()) ||
+          item.name.toLowerCase().includes(query.toLowerCase().trim())
+        ).slice(0, 8);
+
+  useEffect(() => {
+    if (searchOpen) {
+      setTimeout(() => searchInputRef.current?.focus(), 60);
+    }
+  }, [searchOpen]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      } else if (e.key === "Escape") {
+        setSearchOpen(false);
+        setDrawerOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const handleSelect = (link) => {
     setQuery("");
-    setOpen(false);
+    setSearchOpen(false);
+    setDrawerOpen(false);
     navigate(link);
   };
 
   return (
-    <motion.nav
-      className="sticky top-0 z-50 border-b bg-white shadow-lg"
-      initial={{ y: -30, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ type: "spring", stiffness: 120, damping: 14 }}
-    >
-      <div className="max-w-7xl mx-auto px-3 py-2 flex items-center justify-between">
-        {/* Logo */}
-        <Link to="/" className="flex items-center gap-2 group">
-          <img src="/logo.png" alt="MHC Logo" className="h-12 w-auto object-contain" />
-        </Link>
-
-        {/* Desktop Nav Links */}
-        <div className="hidden md:flex items-center gap-4">
-          {navLinks.map((l) => (
-            <NavLink
-              key={l.to}
-              to={l.to}
-              className={({ isActive }) =>
-                `px-2 py-1.5 rounded-lg transition flex items-center gap-2 text-sm ${
-                  isActive
-                    ? "bg-green-100 text-green-900 font-semibold"
-                    : "text-blue-800 hover:bg-blue-50 hover:text-green-700"
-                }`
-              }
-            >
-              {l.icon} {l.name}
-            </NavLink>
-          ))}
-
-          {/* Appointment Button */}
-          <Link
-            to="/appointment"
-            className="px-3 py-2 rounded-lg bg-gradient-to-r from-blue-600 via-teal-500 to-green-500 
-                       text-white shadow hover:shadow-md hover:scale-105 transition relative overflow-hidden text-sm"
-          >
-            <span className="relative z-10 flex items-center gap-2">
-              <FaCalendarCheck /> Book Appointment
-            </span>
-            <span className="absolute inset-0 bg-white/20 opacity-0 hover:opacity-100 transition" />
-          </Link>
+    <>
+      <header className="sticky top-0 z-50">
+        {/* Top Utility Strip */}
+        <div className="bg-brand-navy text-slate-200 text-xs border-b border-white/10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-4">
+              <span className="inline-flex items-center gap-1.5 font-medium text-emerald-300">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                24×7 Emergency & Trauma Care
+              </span>
+              <span className="hidden sm:inline-flex items-center gap-1.5 text-slate-300">
+                <Clock className="w-3.5 h-3.5 text-teal-400" />
+                OP: Mon – Sat, 9:00 AM – 8:00 PM
+              </span>
+            </div>
+            <div className="flex items-center gap-4">
+              <a
+                href={HOSPITAL_INFO.mapsLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden md:inline-flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors"
+              >
+                <MapPin className="w-3.5 h-3.5 text-teal-400" />
+                {HOSPITAL_INFO.shortAddress}
+              </a>
+              <a
+                href={HOSPITAL_INFO.phoneHref}
+                className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-emerald-300 transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                {HOSPITAL_INFO.phoneDisplay}
+              </a>
+            </div>
+          </div>
         </div>
 
-        {/* Mobile Menu Button */}
-        {!open && (
-          <motion.button
-            onClick={() => setOpen(true)}
-            className="md:hidden p-2 rounded-lg bg-gradient-to-br from-blue-600 to-green-500 text-white shadow"
-            whileTap={{ scale: 0.9 }}
-          >
-            <HiMenuAlt3 size={20} />
-          </motion.button>
-        )}
-      </div>
+        {/* Main Navigation Bar */}
+        <nav
+          aria-label="Primary navigation"
+          className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            {/* Brand */}
+            <Link to="/" className="flex items-center gap-3 shrink-0 group">
+              <img
+                src="/logo.png"
+                alt="MHC Hospital Logo"
+                className="h-10 sm:h-11 w-auto object-contain"
+              />
+              <div className="hidden sm:block leading-tight">
+                <span className="block font-heading font-bold text-brand-navy text-base tracking-tight">
+                  MHC Hospital
+                </span>
+                <span className="block text-[11px] font-medium text-slate-500">
+                  Dr. Murugan’s Health Care
+                </span>
+              </div>
+            </Link>
 
-      {/* Mobile Sidebar */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ x: "-100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "-100%" }}
-            transition={{ type: "spring", stiffness: 120, damping: 20 }}
-            className="fixed top-0 left-0 w-3/4 max-w-xs h-full 
-                       bg-gradient-to-b from-blue-50 via-green-50 to-green-100 
-                       border-r border-green-200 shadow-2xl 
-                       md:hidden z-50 rounded-r-2xl flex flex-col"
-          >
-            {/* Sidebar Header */}
-            <div className="p-3 flex justify-between items-center border-b">
-              <img src="/logo.png" alt="MHC Logo" className="h-10 w-auto object-contain" />
+            {/* Desktop Links */}
+            <div className="hidden lg:flex items-center gap-1">
+              {navLinks.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === "/"}
+                  className={({ isActive }) =>
+                    `px-3.5 py-2 rounded-lg text-sm font-medium transition-colors ${
+                      isActive
+                        ? "bg-teal-50 text-teal-800 font-semibold"
+                        : "text-slate-600 hover:text-brand-navy hover:bg-slate-100/80"
+                    }`
+                  }
+                >
+                  {item.name}
+                </NavLink>
+              ))}
+            </div>
+
+            {/* Desktop Actions */}
+            <div className="hidden md:flex items-center gap-2.5">
               <button
-                onClick={() => setOpen(false)}
-                className="p-1.5 rounded-md bg-green-100 text-green-700 hover:bg-green-200"
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:text-brand-navy hover:border-slate-300 text-sm transition-colors"
               >
-                <HiX size={20} />
+                <Search className="w-4 h-4 text-slate-400" />
+                <span>Find doctor or care</span>
+                <kbd className="hidden xl:inline-block px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 bg-white border border-slate-200 rounded">
+                  Ctrl K
+                </kbd>
+              </button>
+
+              <Link
+                to="/appointment"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-brand-teal hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition-colors"
+              >
+                <CalendarCheck className="w-4 h-4" />
+                Book Appointment
+              </Link>
+            </div>
+
+            {/* Mobile Controls */}
+            <div className="flex md:hidden items-center gap-2">
+              <button
+                type="button"
+                aria-label="Search doctors and specialities"
+                onClick={() => setSearchOpen(true)}
+                className="p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100"
+              >
+                <Search className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Open menu"
+                onClick={() => setDrawerOpen(true)}
+                className="p-2 rounded-lg bg-brand-navy text-white"
+              >
+                <Menu className="w-5 h-5" />
               </button>
             </div>
+          </div>
+        </nav>
+      </header>
 
-            {/* Search Bar */}
-            <div className="px-3 mt-3 relative">
-              <div className="flex items-center gap-2 bg-white rounded-lg shadow px-2.5 py-1.5">
-                <FaSearch className="text-gray-500 text-sm" />
+      {/* Command Search Modal */}
+      <AnimatePresence>
+        {searchOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-start justify-center pt-20 px-4"
+            onClick={() => setSearchOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: -12, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -12, scale: 0.98 }}
+              transition={{ duration: 0.18 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden"
+            >
+              <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-200">
+                <Search className="w-5 h-5 text-teal-600 shrink-0" />
                 <input
+                  ref={searchInputRef}
                   type="text"
-                  placeholder="Search doctors, diseases..."
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  className="w-full outline-none text-sm bg-transparent"
+                  placeholder="Search doctors, specialities, or symptoms (e.g., Spine, ENT, Kidney)..."
+                  className="w-full text-sm text-slate-900 placeholder:text-slate-400 border-0 focus:ring-0 p-0"
                 />
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(false)}
+                  className="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
 
-              {/* Search Suggestions */}
-              {filteredResults.length > 0 && (
-                <div className="absolute top-12 left-0 right-0 bg-white border rounded-lg shadow-lg max-h-56 overflow-y-auto z-50">
-                  {filteredResults.map((item, idx) => (
+              <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                {query.trim() === "" ? (
+                  <div className="p-5 text-xs text-slate-500 space-y-3">
+                    <p className="font-semibold uppercase tracking-wider text-slate-400">
+                      Popular Searches
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {["Orthopaedics", "ENT", "Nephrology", "Pediatrics", "Dermatology", "General Medicine"].map(
+                        (tag) => (
+                          <button
+                            key={tag}
+                            type="button"
+                            onClick={() => handleSelect(`/doctors?dept=${encodeURIComponent(tag)}`)}
+                            className="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 font-medium transition-colors"
+                          >
+                            {tag}
+                          </button>
+                        )
+                      )}
+                    </div>
+                  </div>
+                ) : filteredResults.length > 0 ? (
+                  filteredResults.map((item, idx) => (
                     <button
                       key={idx}
+                      type="button"
                       onClick={() => handleSelect(item.link)}
-                      className="w-full text-left px-3 py-2 text-sm hover:bg-green-100 border-b last:border-b-0 flex justify-between"
+                      className="w-full px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-teal-50/70 transition-colors"
                     >
-                      <span>{item.name}</span>
-                      <span className="text-xs text-gray-500">{item.type}</span>
+                      <div>
+                        <p className="text-sm font-medium text-slate-900">{item.name}</p>
+                        <p className="text-xs text-slate-500">{item.type}</p>
+                      </div>
+                      <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
                     </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Mobile Nav Links */}
-            <motion.nav
-              initial="hidden"
-              animate="visible"
-              variants={{
-                hidden: {},
-                visible: { transition: { staggerChildren: 0.08 } },
-              }}
-              className="flex flex-col gap-1.5 px-4 mt-4"
-            >
-              {navLinks.map((l) => (
-                <motion.div
-                  key={l.to}
-                  variants={{
-                    hidden: { opacity: 0, x: -15 },
-                    visible: { opacity: 1, x: 0 },
-                  }}
-                >
-                  <NavLink
-                    to={l.to}
-                    onClick={() => setOpen(false)}
-                    className={({ isActive }) =>
-                      `px-3 py-2 rounded-md flex items-center gap-2 text-base ${
-                        isActive
-                          ? "bg-green-200 text-green-900 font-semibold"
-                          : "text-blue-800 hover:bg-green-100 hover:text-green-700"
-                      }`
-                    }
-                  >
-                    {l.icon} {l.name}
-                  </NavLink>
-                </motion.div>
-              ))}
-
-              {/* Appointment CTA */}
-              <motion.div
-                variants={{
-                  hidden: { opacity: 0, x: -15 },
-                  visible: { opacity: 1, x: 0 },
-                }}
-              >
-                <Link
-                  to="/appointment"
-                  onClick={() => setOpen(false)}
-                  className="mt-3 px-3 py-2 rounded-md bg-gradient-to-r from-blue-600 via-teal-500 to-green-500 
-                             text-white text-center shadow hover:scale-105 transition flex items-center justify-center gap-2 text-sm"
-                >
-                  <FaCalendarCheck /> Book Appointment
-                </Link>
-              </motion.div>
-            </motion.nav>
+                  ))
+                ) : (
+                  <div className="p-6 text-center text-sm text-slate-500">
+                    No matching doctors or specialities found for “{query}”.
+                  </div>
+                )}
+              </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.nav>
+
+      {/* Mobile Slide-Over Navigation */}
+      <AnimatePresence>
+        {drawerOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm md:hidden"
+            onClick={() => setDrawerOpen(false)}
+          >
+            <motion.div
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 280, damping: 30 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-80 max-w-[85vw] h-full bg-white shadow-2xl flex flex-col"
+            >
+              <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <img src="/logo.png" alt="MHC Logo" className="h-9 w-auto object-contain" />
+                  <span className="font-heading font-bold text-brand-navy text-sm">
+                    MHC Hospital
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Close menu"
+                  onClick={() => setDrawerOpen(false)}
+                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="p-4 flex-1 overflow-y-auto space-y-1">
+                {navLinks.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.to === "/"}
+                    onClick={() => setDrawerOpen(false)}
+                    className={({ isActive }) =>
+                      `block px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                        isActive
+                          ? "bg-teal-50 text-teal-800 font-semibold"
+                          : "text-slate-700 hover:bg-slate-100"
+                      }`
+                    }
+                  >
+                    {item.name}
+                  </NavLink>
+                ))}
+              </div>
+
+              <div className="p-4 border-t border-slate-200 space-y-2.5 bg-slate-50">
+                <Link
+                  to="/appointment"
+                  onClick={() => setDrawerOpen(false)}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-teal text-white text-sm font-semibold shadow-sm"
+                >
+                  <CalendarCheck className="w-4 h-4" />
+                  Book Appointment
+                </Link>
+                <a
+                  href={HOSPITAL_INFO.phoneHref}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-sm font-medium"
+                >
+                  <Phone className="w-4 h-4 text-teal-600" />
+                  {HOSPITAL_INFO.phoneDisplay}
+                </a>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

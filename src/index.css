@@ -5,96 +5,39 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ================== Root Theme ================== */
-:root {
-  --brand: #0E82E9;
-  --brand-dark: #0B6FC4;
-  --accent: #22C55E;
-  --gradient: linear-gradient(135deg, #0E82E9 0%, #22C55E 100%);
-  --glass-bg: rgba(255, 255, 255, 0.1);
-  --glass-border: rgba(255, 255, 255, 0.25);
-  --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.1);
-  --shadow-strong: 0 4px 20px rgba(0, 0, 0, 0.25);
-  --radius-xl: 1.5rem;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background-color: #f8fafc;
+    color: #0f172a;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    letter-spacing: -0.025em;
+  }
 }
 
-html,
-body,
-#root {
-  height: 100%;
-  font-family: 'Inter', system-ui, sans-serif;
-  scroll-behavior: smooth;
-  background-color: #f9fafb;
-  color: #111827;
-
-  /* 🚀 Remove ALL scrollbars globally (Chrome/Safari/Edge) */
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-html::-webkit-scrollbar,
-body::-webkit-scrollbar,
-#root::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Edge */
-}
-
-/* ================== Typography ================== */
-h1, h2, h3, h4, h5, h6 {
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-p {
-  color: #374151;
-  line-height: 1.7;
-}
-
-h1 { font-size: clamp(2rem, 4vw, 3.5rem); }
-h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
-h3 { font-size: clamp(1.5rem, 2.5vw, 2rem); }
-
-/* ================== (REMOVED OLD SCROLLBAR STYLING) ================== */
-
-/* 🚀 UNIVERSAL NO-SCROLLBAR CLASS */
 .no-scrollbar {
-  -ms-overflow-style: none;     /* IE/Edge */
-  scrollbar-width: none;        /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 .no-scrollbar::-webkit-scrollbar {
-  display: none;                /* Chrome/Safari */
+  display: none;
 }
 
-/* ================== Glassmorphism Utility ================== */
-.glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(12px) saturate(150%);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow-soft);
+/* Custom Swiper pagination dots */
+.swiper-pagination-bullet {
+  background: #cbd5e1;
+  opacity: 1;
+  width: 8px;
+  height: 8px;
+  transition: all 0.25s ease;
 }
 
-/* ================== Transitions ================== */
-a, button {
-  @apply transition-all duration-300 ease-in-out;
-}
-a:hover, button:hover {
-  transform: translateY(-2px);
-}
-
-/* ================== Dark Mode ================== */
-.dark {
-  background-color: #0f172a;
-  color: #e2e8f0;
-}
-
-.dark p {
-  color: #cbd5e1;
-}
-
-.dark .glass {
-  background: rgba(15, 23, 42, 0.4);
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  box-shadow: var(--shadow-strong);
+.swiper-pagination-bullet-active {
+  background: #0d9488;
+  width: 24px;
+  border-radius: 9999px;
 }

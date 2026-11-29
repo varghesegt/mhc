@@ -3,517 +3,608 @@ import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination, Autoplay } from "swiper/modules";
-
-
 import {
-  FaMapMarkerAlt,
-  FaPhoneAlt,
-  FaWhatsapp,
-  FaEnvelope,
-  FaUserMd,
-  FaAward,
-  FaHeartbeat,
-  FaHospital,
-  FaArrowUp,
-} from "react-icons/fa";
+  CalendarCheck,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Phone,
+  MapPin,
+  Mail,
+  MessageCircle,
+  Stethoscope,
+  ShieldCheck,
+  Building2,
+  Clock,
+  Star,
+  Quote,
+  CheckCircle2,
+} from "lucide-react";
+import {
+  HOSPITAL_INFO,
+  HERO_SLIDES,
+  HOSPITAL_STATS,
+  FOUNDERS,
+  DEPARTMENTS,
+  TESTIMONIALS,
+} from "../data/hospitalData";
+
+const featuredSpecialities = DEPARTMENTS.filter((d) => d.image).slice(0, 4);
+
+const pillars = [
+  {
+    icon: Stethoscope,
+    title: "30+ Specialist Consultants",
+    desc: "Senior physicians and surgeons across medical, surgical, dental, and diagnostic disciplines.",
+  },
+  {
+    icon: Clock,
+    title: "24×7 Emergency & ICU",
+    desc: "Dedicated trauma stabilization, critical care beds, and on-call specialists around the clock.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Evidence-Based Safety",
+    desc: "Transparent treatment protocols, infection control standards, and ethical clinical guidance.",
+  },
+  {
+    icon: Building2,
+    title: "Integrated Diagnostics",
+    desc: "In-house pathology, digital radiology, endoscopy, and modern operating suites under one roof.",
+  },
+];
 
 export default function Home() {
-  const slides = [
-  {
-    id: 1,
-    title: "World-Class Renal (Kidney) Transplant Centre",
-    subtitle:
-      "Advanced renal treatments supported by expert specialists and compassionate care.",
-    img: "/images/hero1.jpg",
-  },
-  {
-    id: 2,
-    title: "24/7 Emergency & Critical Care",
-    subtitle:
-      "State-of-the-art ICU, rapid emergency response, and round-the-clock medical support.",
-    img: "/images/hero2.jpg",
-  },
-  {
-    id: 3,
-    title: "Modern Diagnostic Facilities",
-    subtitle:
-      "Accurate, fast diagnostics powered by cutting-edge medical technology.",
-    img: "/images/hero3.jpg",
-  },
-  {
-    id: 4,
-    title: "Advanced Operating Theatres",
-    subtitle:
-      "World-class surgical environments designed for precision, safety, and better outcomes.",
-    img: "/images/hero4.jpg", // (change if needed)
-  },
-];
-const testimonials = [
-  {
-    name: "Meena Kumari",
-    rating: 5,
-    msg: "I had a very good experience at Dr. Murugan’s Healthcare Hospital. The doctors and nurses were very caring, and the treatment was excellent.",
-  },
-  {
-    name: "Shahul Hameed",
-    rating: 5,
-    msg: "I underwent a LASER tonsil removal surgery here. The procedure was done perfectly and safely. Staff support was excellent.",
-  },
-  {
-    name: "Priya Prakash",
-    rating: 5,
-    msg: "Dr. Sundaravadivelu is extremely compassionate and truly dedicated to patient care. A wonderful personality and an inspiring doctor.",
-  },
-  {
-    name: "Hari Gymnast",
-    rating: 5,
-    msg: "My husband was admitted in a serious condition and fully recovered within two days. Doctors and staff cared like family.",
-  },
-  {
-    name: "VY Techinfo",
-    rating: 5,
-    msg: "Excellent medical services! Doctors and staff are very professional and dedicated. Totally satisfied with the treatment.",
-  },
-  {
-    name: "Praveen Kumar",
-    rating: 5,
-    msg: "My 3-year-old underwent a kidney-related surgery and recovered perfectly. Deeply thankful to the team.",
-  },
-];
-
-
   const [current, setCurrent] = useState(0);
+
   useEffect(() => {
-    const timer = setInterval(
-      () => setCurrent((prev) => (prev + 1) % slides.length),
-      4800
-    );
+    const timer = setInterval(() => {
+      setCurrent((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 5500);
     return () => clearInterval(timer);
-  }, [slides.length]);
+  }, []);
 
-  const fadeUp = (delay = 0) => ({
-    hidden: { opacity: 0, y: 40 },
-    show: { opacity: 1, y: 0, transition: { delay, duration: 0.7, ease: [0.25, 0.8, 0.25, 1] } },
-  });
+  const prevSlide = () =>
+    setCurrent((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  const nextSlide = () =>
+    setCurrent((prev) => (prev + 1) % HERO_SLIDES.length);
 
-  /* ------------------------------------------------------------ */
+  const activeSlide = HERO_SLIDES[current];
+
   return (
-    <div className="overflow-x-hidden bg-gradient-to-b from-emerald-50 via-white to-blue-50 text-gray-900">
-      
-      {/* =================== HERO (Cinematic Motion) =================== */}
-      <section className="relative h-[90vh] sm:h-screen overflow-hidden bg-black">
+    <div className="bg-slate-50 text-slate-900">
+      {/* =================== HERO BANNER =================== */}
+      <section className="relative min-h-[540px] lg:min-h-[620px] flex items-center overflow-hidden bg-brand-navy">
         <AnimatePresence mode="wait">
           <motion.div
-            key={slides[current].id}
-            initial={{ opacity: 0, scale: 1.08 }}
+            key={activeSlide.id}
+            initial={{ opacity: 0, scale: 1.04 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.96 }}
-            transition={{ duration: 0.9, ease: [0.22, 0.61, 0.36, 1] }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.75, ease: "easeOut" }}
             className="absolute inset-0"
           >
             <img
-              src={slides[current].img}
-              alt={slides[current].title}
-              className="w-full h-full object-cover object-center scale-105 animate-[pulse_8s_ease-in-out_infinite]"
+              src={activeSlide.img}
+              alt={activeSlide.title}
+              className="w-full h-full object-cover object-center"
             />
-            {/* Dynamic layered gradient overlay */}
-            <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/50 to-black/80" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.08)_0%,transparent_70%)]" />
+            <div className="absolute inset-0 bg-gradient-to-r from-brand-navy/95 via-brand-navy/80 to-brand-navy/35" />
           </motion.div>
         </AnimatePresence>
 
-        <div className="relative z-10 flex flex-col items-center justify-center text-center h-full px-6">
-          <motion.h1
-            key={slides[current].title}
-            variants={fadeUp(0.1)}
-            initial="hidden"
-            animate="show"
-            className="text-4xl sm:text-5xl md:text-6xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-green-300 via-teal-200 to-blue-300 drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]"
-          >
-            {slides[current].title}
-          </motion.h1>
+        <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-20 lg:py-24">
+          <div className="max-w-2xl">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeSlide.id}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.45 }}
+              >
+                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-semibold tracking-wide uppercase mb-5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  {activeSlide.eyebrow}
+                </span>
 
-          <motion.p
-            key={slides[current].subtitle}
-            variants={fadeUp(0.3)}
-            initial="hidden"
-            animate="show"
-            className="mt-5 max-w-2xl text-base sm:text-lg md:text-xl text-white/90 leading-relaxed drop-shadow-md"
-          >
-            {slides[current].subtitle}
-          </motion.p>
+                <h1 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold text-white leading-[1.12] tracking-tight">
+                  {activeSlide.title}
+                </h1>
 
-          <motion.div
-            variants={fadeUp(0.5)}
-            initial="hidden"
-            animate="show"
-            className="mt-10"
-          >
-            <Link
-              to="/departments"
-              className="px-10 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-green-400 to-sky-500
-                         text-white font-semibold shadow-[0_0_25px_rgba(34,197,94,0.45)]
-                         hover:shadow-[0_0_35px_rgba(34,197,94,0.65)] hover:scale-105
-                         transition-all duration-300"
-            >
-              Explore Departments
-            </Link>
-          </motion.div>
+                <p className="mt-5 text-base sm:text-lg text-slate-200 leading-relaxed">
+                  {activeSlide.subtitle}
+                </p>
+              </motion.div>
+            </AnimatePresence>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <Link
+                to="/appointment"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-brand-teal hover:bg-teal-600 text-white text-sm font-semibold shadow-lg transition-colors"
+              >
+                <CalendarCheck className="w-4 h-4" />
+                Book Appointment
+              </Link>
+              <Link
+                to={activeSlide.ctaTo}
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 backdrop-blur-sm text-sm font-semibold transition-colors"
+              >
+                {activeSlide.ctaLabel}
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Hero Slider Controls */}
+          <div className="mt-12 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              {HERO_SLIDES.map((s, idx) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  aria-label={`Go to slide ${idx + 1}`}
+                  onClick={() => setCurrent(idx)}
+                  className={`h-2 rounded-full transition-all ${
+                    idx === current
+                      ? "w-8 bg-emerald-400"
+                      : "w-2.5 bg-white/35 hover:bg-white/60"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="Previous slide"
+                onClick={prevSlide}
+                className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next slide"
+                onClick={nextSlide}
+                className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-colors"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
         </div>
-</section>
-
-      <section className="max-w-7xl mx-auto px-6 py-24 grid md:grid-cols-2 gap-14 items-center">
-<motion.img
-  src="/logo1.png"
-  alt="MHC Logo"
-  initial={{ opacity: 0, scale: 0.9 }}
-  whileInView={{ opacity: 1, scale: 1 }}
-  transition={{ duration: 0.9, ease: [0.25, 0.8, 0.25, 1] }}
-  viewport={{ once: true }}
-  className="w-72 sm:w-96 lg:w-[420px] object-contain mx-auto md:mx-0 drop-shadow-2xl"
- />
-
-        <motion.div
-          variants={fadeUp(0.3)}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          className="bg-white/85 backdrop-blur-xl p-10 rounded-3xl shadow-2xl border border-white/30"
-        >
-          <h3 className="text-3xl sm:text-4xl font-extrabold text-emerald-800 mb-4">
-            Welcome to{" "}
-            <span className="bg-gradient-to-r from-green-500 to-blue-500 bg-clip-text text-transparent">
-              MHC Hospital
-            </span>
-          </h3>
-          <p className="text-gray-700 mb-6 leading-relaxed">
-            At <strong>MHC (Dr. Murugan’s Health Care Specialty Hospital)</strong>, 
-            we redefine patient care with empathy, precision, and innovation — 
-            delivering a connected, compassionate healthcare experience.
-          </p>
-          <Link
-            to="/about"
-            className="px-6 py-3 rounded-xl bg-gradient-to-r from-green-600 to-blue-600 text-white font-semibold shadow-lg hover:scale-110 hover:shadow-green-400/40 transition-transform duration-300"
-          >
-            Learn More About Us
-          </Link>
-        </motion.div>
       </section>
 
-      {/* =================== WHY CHOOSE US =================== */}
-      <section className="py-24 relative overflow-hidden bg-gradient-to-br from-emerald-50 to-blue-50">
-        <div className="absolute inset-0 bg-[radial-gradient(700px_300px_at_0%_0%,rgba(16,185,129,0.2),transparent),radial-gradient(700px_300px_at_100%_100%,rgba(56,189,248,0.2),transparent)]" />
-        <div className="relative max-w-7xl mx-auto px-6 text-center">
-          <h3 className="text-4xl font-extrabold text-emerald-900 mb-16">
-            Why Choose <span className="text-blue-600">MHC</span>?
-          </h3>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-10">
-            {[
-  {
-    icon: <FaHeartbeat className="text-4xl text-blue-600" />,
-    title: "Comprehensive Care",
-    desc: "All major specialties under one roof, ensuring seamless and continuous treatment.",
-  },
-  {
-    icon: <FaUserMd className="text-4xl text-green-600" />,
-    title: "Expert Specialists",
-    desc: "Highly qualified doctors with extensive experience and strong clinical backgrounds.",
-  },
-  {
-    icon: <FaAward className="text-4xl text-indigo-600" />,
-    title: "Trusted Excellence",
-    desc: "Known for safety, quality care, and consistently superior patient outcomes.",
-  },
-  {
-    icon: <FaHospital className="text-4xl text-pink-600" />,
-    title: "Modern Facilities",
-    desc: "Advanced diagnostic, surgical, and inpatient facilities designed for patient comfort.",
-  },
-]
-.map((item, i) => (
-              <motion.div
-                key={i}
-                whileHover={{ scale: 1.08 }}
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: i * 0.1 }}
-                viewport={{ once: true }}
-                className="p-8 rounded-3xl bg-white/90 backdrop-blur-md shadow-xl border border-white/50 hover:shadow-2xl transition-all"
+      {/* =================== QUICK ACCESS BAR =================== */}
+      <section className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            {
+              title: "Book Consultation",
+              sub: "Instant WhatsApp scheduling",
+              to: "/appointment",
+              accent: "bg-teal-50 text-teal-700",
+              icon: CalendarCheck,
+            },
+            {
+              title: "Find a Specialist",
+              sub: "30+ doctors across departments",
+              to: "/doctors",
+              accent: "bg-blue-50 text-blue-700",
+              icon: Stethoscope,
+            },
+            {
+              title: "19 Specialities",
+              sub: "Renal, Ortho, ENT, Gastro & more",
+              to: "/departments",
+              accent: "bg-emerald-50 text-emerald-700",
+              icon: Building2,
+            },
+            {
+              title: "24×7 Emergency",
+              sub: HOSPITAL_INFO.phoneDisplay,
+              href: HOSPITAL_INFO.phoneHref,
+              accent: "bg-rose-50 text-rose-700",
+              icon: Phone,
+            },
+          ].map((card, i) => {
+            const Icon = card.icon;
+            const inner = (
+              <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-card hover:shadow-card-hover transition-all flex items-center gap-4 h-full">
+                <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${card.accent}`}>
+                  <Icon className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-heading font-bold text-sm text-brand-navy truncate">
+                    {card.title}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-0.5 truncate">{card.sub}</p>
+                </div>
+              </div>
+            );
+
+            return card.href ? (
+              <a key={i} href={card.href} className="block">
+                {inner}
+              </a>
+            ) : (
+              <Link key={i} to={card.to} className="block">
+                {inner}
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* =================== WELCOME / ABOUT HOSPITAL =================== */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-24">
+        <div className="grid lg:grid-cols-12 gap-12 items-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="lg:col-span-5"
+          >
+            <div className="relative rounded-3xl bg-white border border-slate-200 p-8 shadow-card flex flex-col items-center text-center">
+              <img
+                src="/logo1.png"
+                alt="Dr. Murugan’s Health Care Crest"
+                className="w-56 sm:w-64 h-auto object-contain"
+              />
+              <div className="mt-6 pt-6 border-t border-slate-100 w-full flex items-center justify-center gap-6 text-xs font-medium text-slate-600">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-teal-600" />
+                  Trichy’s Trusted Care
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-teal-600" />
+                  Affordable Excellence
+                </span>
+              </div>
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="lg:col-span-7 space-y-6"
+          >
+            <span className="text-xs font-bold uppercase tracking-widest text-teal-700">
+              Welcome to MHC Hospital
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-navy leading-tight">
+              Precision Medicine Guided by Human Compassion
+            </h2>
+            <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
+              At{" "}
+              <strong className="text-slate-900 font-semibold">
+                {HOSPITAL_INFO.fullName}
+              </strong>
+              , we unite experienced specialists, modern diagnostic technology, and
+              patient-first nursing care so families receive dependable treatment
+              close to home.
+            </p>
+
+            <div className="grid sm:grid-cols-2 gap-3 pt-1">
+              {[
+                "Dedicated Renal & Transplant Care",
+                "Laparoscopic & Spine Surgical Suites",
+                "24×7 Emergency & Intensive Care",
+                "Transparent, Ethical Medical Guidance",
+              ].map((item) => (
+                <div key={item} className="flex items-center gap-2.5 text-sm text-slate-700">
+                  <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0" />
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-2 flex flex-wrap gap-3">
+              <Link
+                to="/about"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-brand-navy hover:bg-slate-800 text-white text-sm font-semibold transition-colors"
               >
-                <div className="mb-4 flex justify-center">{item.icon}</div>
-                <h4 className="font-bold text-xl mb-2 text-emerald-900">{item.title}</h4>
-                <p className="text-gray-600 text-sm leading-relaxed">{item.desc}</p>
-              </motion.div>
+                About Our Hospital
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/doctors"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-sm font-semibold transition-colors"
+              >
+                View All Specialists
+              </Link>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* =================== FEATURED CENTRES OF EXCELLENCE =================== */}
+      <section className="bg-white border-y border-slate-200/80 py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-teal-700">
+                Clinical Specialities
+              </span>
+              <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-brand-navy">
+                Centres of Excellence
+              </h2>
+            </div>
+            <Link
+              to="/departments"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:text-teal-800"
+            >
+              Explore all 19 departments
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {featuredSpecialities.map((dept) => (
+              <Link
+                key={dept.id}
+                to={`/doctors?dept=${encodeURIComponent(dept.doctorFilter)}`}
+                className="group rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden hover:shadow-card-hover transition-all flex flex-col"
+              >
+                <div className="aspect-[16/10] overflow-hidden bg-slate-200">
+                  <img
+                    src={dept.image}
+                    alt={dept.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+                <div className="p-5 flex-1 flex flex-col">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-teal-700">
+                    {dept.category}
+                  </span>
+                  <h3 className="mt-1 font-heading font-bold text-lg text-brand-navy group-hover:text-teal-700 transition-colors">
+                    {dept.title}
+                  </h3>
+                  <p className="mt-2 text-xs text-slate-600 leading-relaxed flex-1">
+                    {dept.desc}
+                  </p>
+                  <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-brand-navy group-hover:text-teal-700">
+                    Find specialists <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* =================== FOUNDERS =================== */}
-<section className="py-24 bg-gradient-to-b from-white to-blue-50">
-  <div className="max-w-7xl mx-auto px-6 text-center">
-    <h3 className="text-4xl md:text-5xl font-extrabold text-blue-900 mb-14">
-      Meet Our <span className="text-green-600">Founders</span>
-    </h3>
-
-    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-10">
-      {[
-        {
-          name: "Dr. T. Murugan",
-          role: "The Inspiration Behind MHC",
-          img: "/team/murugan.jpg",
-          desc:
-            "Chief Medical Director and the brain behind MHC’s advanced clinical infrastructure, Dr. Murugan’s expertise in multidisciplinary care drives medical excellence.",
-        },
-        {
-          name: "Dr. M. Sundaravelu",
-          role: "Founder & Visionary",
-          img: "/team/sundaravel.jpg",
-          desc:
-            "Founder of MHC Hospital and the driving force behind its vision — Dr. Sundaravel blends innovation with empathy, building India’s next-gen connected healthcare ecosystem.",
-        },
-        {
-          name: "Dr. R. Lavanya",
-          role: "Co-Founder & Operations Head",
-          img: "/team/lavanya.jpg",
-          desc:
-            "A pioneer in patient-centric administration, Dr. Lavanya ensures every process at MHC embodies compassion, precision, and efficiency.",
-        },
-      ].map((person, i) => (
-        <motion.div
-          key={i}
-          whileHover={{ y: -10, scale: 1.04 }}
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: i * 0.1 }}
-          viewport={{ once: true }}
-          className="rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl bg-white/80 backdrop-blur-xl border border-gray-100 hover:border-green-300 transition-all"
-        >
-          <div className="relative">
-            <img
-              src={person.img}
-              alt={person.name}
-              className="w-full h-64 object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80" />
-            <div className="absolute bottom-4 left-0 w-full text-center">
-              <h4 className="text-xl font-bold text-white drop-shadow-lg">
-                {person.name}
-              </h4>
-              <p className="text-sm text-green-200">{person.role}</p>
-            </div>
-          </div>
-
-          <div className="p-6 text-gray-700 text-sm leading-relaxed">
-            {person.desc}
-          </div>
-        </motion.div>
-      ))}
-    </div>
-  </div>
-</section>
-
-
-{/* =================== STATS (Emerald • Rich White) =================== */}
-<section className="relative py-24 text-white text-center bg-emerald-700 overflow-hidden">
-  {/* subtle vignette for depth (still green base) */}
-  <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_40%,rgba(255,255,255,0.18),transparent_70%)]" />
-
-  <div className="relative max-w-6xl mx-auto px-6">
-    <motion.h3
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.4 }}
-      transition={{ duration: 0.6, ease: [0.22,0.61,0.36,1] }}
-      className="text-3xl md:text-4xl font-extrabold mb-12 drop-shadow-[0_6px_24px_rgba(0,0,0,0.25)]"
-    >
-      Our Impact in Numbers
-    </motion.h3>
-
- <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-  {[
-    { count: "5+", label: "Years of Excellence" },
-    { count: "50000+", label: "Patients Treated" },
-    { count: "60+", label: "Specialized Person" },
-  ].map((stat, i) => (
-    <motion.div
-      key={i}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.35 }}
-      transition={{
-        duration: 0.55,
-        delay: i * 0.08,
-        ease: [0.22, 0.61, 0.36, 1],
-      }}
-      className="group h-full rounded-3xl p-8 bg-white/10 backdrop-blur-xl 
-                 ring-1 ring-white/20 
-                 shadow-[0_12px_32px_rgba(0,0,0,0.25)]
-                 hover:shadow-[0_16px_48px_rgba(0,0,0,0.35)]
-                 transition-all duration-500 flex flex-col items-center text-center"
-    >
-      {/* number */}
-      <h4 className="text-5xl md:text-6xl font-extrabold tracking-tight mb-3 text-white drop-shadow">
-        {stat.count}
-      </h4>
-
-      {/* label */}
-      <p className="text-white/90 text-base md:text-lg font-medium max-w-[12rem]">
-        {stat.label}
-      </p>
-
-      {/* underline */}
-      <div className="mt-6 h-px w-14 bg-white/30 group-hover:w-24 transition-all duration-500" />
-
-      {/* footer */}
-      <p className="mt-4 text-[12px] text-white/70">
-        Updated quarterly • Verified internally
-      </p>
-    </motion.div>
-  ))}
-</div>
-
-  </div>
-</section>
-
-
-{/* =================== TESTIMONIALS =================== */}
-<section className="py-24 bg-gradient-to-t from-green-50 to-blue-50">
-  <div className="max-w-5xl mx-auto px-6 text-center">
-    <h3 className="text-4xl font-extrabold text-blue-900 mb-14">
-      What Our Patients Say
-    </h3>
-
-    <Swiper
-      modules={[Pagination, Autoplay]}
-      pagination={{ clickable: true }}
-      autoplay={{
-        delay: 4000,       // 4 seconds
-        disableOnInteraction: false,
-        pauseOnMouseEnter: true,
-      }}
-      spaceBetween={30}
-      slidesPerView={1}
-      className="pb-10"
-    >
-      {testimonials.map((rev, i) => (
-        <SwiperSlide key={i}>
-          <motion.div
-            whileHover={{ scale: 1.03 }}
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: i * 0.15 }}
-            viewport={{ once: true }}
-            className="bg-white/90 backdrop-blur-xl p-8 rounded-3xl shadow-xl border border-gray-200 mx-auto max-w-xl"
-          >
-            {/* Star Rating */}
-            <div className="flex justify-center mb-3">
-              {Array.from({ length: rev.rating }).map((_, starIndex) => (
-                <span key={starIndex} className="text-yellow-500 text-xl">
-                  ★
-                </span>
-              ))}
-            </div>
-
-            {/* Message */}
-            <p className="text-gray-700 italic mb-4">“{rev.msg}”</p>
-
-            {/* Name */}
-            <h4 className="font-bold text-blue-900">{rev.name}</h4>
-          </motion.div>
-        </SwiperSlide>
-      ))}
-    </Swiper>
-  </div>
-</section>
-
-
-{/* =================== CONTACT =================== */}
-<section className="relative py-20 bg-gradient-to-br from-white via-blue-50/60 to-green-50/60 overflow-hidden">
-
-  {/* Background soft glow */}
-  <div className="absolute -top-28 -left-20 w-64 h-64 bg-blue-300/20 rounded-full blur-3xl"></div>
-  <div className="absolute bottom-0 -right-20 w-72 h-72 bg-green-300/20 rounded-full blur-3xl"></div>
-
-  <div className="relative max-w-6xl mx-auto px-6 text-center">
-
-    {/* Section Title */}
-    <motion.h3
-      initial={{ opacity: 0, y: -25 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7 }}
-      className="text-4xl font-extrabold mb-12 bg-clip-text text-transparent
-        bg-gradient-to-r from-blue-800 via-green-700 to-indigo-700"
-    >
-      Get in Touch
-    </motion.h3>
-
-    {/* Contact Grid */}
-    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-
-      {[
-        {
-          icon: <FaMapMarkerAlt className="text-2xl" />,
-          title: "Visit Us",
-          desc: "Plot No. 124/1A, Vaas Nagar (D-Mart Backside), Old Palpannai, Trichy – 620008",
-          href: "https://goo.gl/maps/dCCcrkeVi1iyq5Xu8",
-          color: "from-blue-600 to-blue-400",
-        },
-        {
-          icon: <FaPhoneAlt className="text-2xl" />,
-          title: "Call Us",
-          desc: "+91 80980 96555",
-          href: "tel:+918098096555",
-          color: "from-green-600 to-teal-400",
-        },
-        {
-          icon: <FaWhatsapp className="text-2xl" />,
-          title: "WhatsApp",
-          desc: "Instant support available",
-          href: "https://wa.me/918098096555",
-          color: "from-green-500 to-lime-400",
-        },
-        {
-          icon: <FaEnvelope className="text-2xl" />,
-          title: "Email Us",
-          desc: "drmuruganshealthcare@gmail.com",
-          href: "mailto:drmuruganshealthcare@gmail.com",
-          color: "from-red-600 to-pink-500",
-        },
-      ].map((c, i) => (
-        <motion.a
-          key={i}
-          href={c.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          whileHover={{ scale: 1.04 }}
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: i * 0.08 }}
-          viewport={{ once: true }}
-          className="group bg-white/80 backdrop-blur-xl p-5 rounded-2xl shadow-lg
-                     border border-gray-200 hover:shadow-2xl transition-all
-                     flex flex-col items-center text-center h-full"
-        >
-          {/* Icon */}
-          <span className={`p-4 rounded-xl bg-gradient-to-br ${c.color} text-white shadow-md
-                           group-hover:scale-110 transition-transform duration-300`}>
-            {c.icon}
+      {/* =================== WHY CHOOSE MHC =================== */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div className="text-center max-w-2xl mx-auto mb-14">
+          <span className="text-xs font-bold uppercase tracking-widest text-teal-700">
+            Why Families Trust Us
           </span>
+          <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-brand-navy">
+            Built Around Patient Safety & Dignity
+          </h2>
+        </div>
 
-          {/* Text */}
-          <h4 className="text-lg font-semibold text-gray-900 mt-4 mb-1">{c.title}</h4>
-          <p className="text-xs text-gray-600 leading-relaxed max-w-[190px]">
-            {c.desc}
-          </p>
-        </motion.a>
-      ))}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {pillars.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="bg-white rounded-2xl p-6 border border-slate-200 shadow-card"
+              >
+                <div className="w-11 h-11 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center mb-5">
+                  <Icon className="w-5 h-5" />
+                </div>
+                <h3 className="font-heading font-bold text-lg text-brand-navy">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                  {item.desc}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
-    </div>
-  </div>
-</section>
+      {/* =================== CLINICAL LEADERSHIP =================== */}
+      <section className="bg-white border-y border-slate-200/80 py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <span className="text-xs font-bold uppercase tracking-widest text-teal-700">
+              Clinical Leadership
+            </span>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-brand-navy">
+              Meet Our Founders
+            </h2>
+            <p className="mt-3 text-slate-600 text-sm sm:text-base">
+              Guided by senior clinicians committed to accessible, ethical, and
+              modern multi-speciality healthcare.
+            </p>
+          </div>
 
+          <div className="grid md:grid-cols-3 gap-7">
+            {FOUNDERS.map((leader) => (
+              <div
+                key={leader.id}
+                className="rounded-2xl bg-slate-50 border border-slate-200 p-7 flex flex-col justify-between hover:border-teal-300 transition-colors"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-4 mb-6">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-navy to-teal-700 text-white font-heading font-extrabold text-lg flex items-center justify-center shadow-sm">
+                      {leader.initials}
+                    </div>
+                    <span className="px-3 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-teal-800">
+                      {leader.tag}
+                    </span>
+                  </div>
 
+                  <h3 className="font-heading font-bold text-xl text-brand-navy">
+                    {leader.name}
+                  </h3>
+                  <p className="text-sm font-semibold text-teal-700 mt-0.5">
+                    {leader.role}
+                  </p>
+                  <p className="mt-4 text-sm text-slate-600 leading-relaxed">
+                    {leader.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =================== IMPACT IN NUMBERS =================== */}
+      <section className="bg-brand-navy text-white py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-xl mx-auto mb-12">
+            <span className="text-xs font-bold uppercase tracking-widest text-emerald-300">
+              Our Clinical Footprint
+            </span>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-white">
+              Impact in Numbers
+            </h2>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {HOSPITAL_STATS.map((stat) => (
+              <div
+                key={stat.id}
+                className="rounded-2xl bg-white/5 border border-white/10 p-7 text-center"
+              >
+                <div className="font-heading text-4xl sm:text-5xl font-extrabold text-white tracking-tight">
+                  {stat.number.toLocaleString()}
+                  <span className="text-emerald-400">{stat.suffix}</span>
+                </div>
+                <p className="mt-2 text-base font-semibold text-slate-100">
+                  {stat.label}
+                </p>
+                <p className="mt-1 text-xs text-slate-400">{stat.note}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =================== PATIENT TESTIMONIALS =================== */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <span className="text-xs font-bold uppercase tracking-widest text-teal-700">
+            Patient Stories
+          </span>
+          <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-brand-navy">
+            What Our Patients Say
+          </h2>
+        </div>
+
+        <Swiper
+          modules={[Pagination, Autoplay]}
+          pagination={{ clickable: true }}
+          autoplay={{
+            delay: 4500,
+            disableOnInteraction: false,
+            pauseOnMouseEnter: true,
+          }}
+          spaceBetween={24}
+          slidesPerView={1}
+          breakpoints={{
+            768: { slidesPerView: 2 },
+          }}
+          className="pb-12"
+        >
+          {TESTIMONIALS.map((rev, i) => (
+            <SwiperSlide key={i} className="h-auto">
+              <div className="h-full bg-white rounded-2xl p-7 border border-slate-200 shadow-card flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-0.5 text-amber-400">
+                      {Array.from({ length: rev.rating }).map((_, idx) => (
+                        <Star key={idx} className="w-4 h-4 fill-amber-400" />
+                      ))}
+                    </div>
+                    <Quote className="w-5 h-5 text-slate-200" />
+                  </div>
+                  <p className="text-slate-700 text-sm sm:text-base leading-relaxed">
+                    “{rev.msg}”
+                  </p>
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                  <span className="font-heading font-bold text-sm text-brand-navy">
+                    {rev.name}
+                  </span>
+                  <span className="text-xs font-medium text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full">
+                    {rev.treatment}
+                  </span>
+                </div>
+              </div>
+            </SwiperSlide>
+          ))}
+        </Swiper>
+      </section>
+
+      {/* =================== CONTACT STRIP =================== */}
+      <section className="bg-white border-t border-slate-200 py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[
+              {
+                icon: MapPin,
+                title: "Visit Hospital",
+                desc: HOSPITAL_INFO.shortAddress,
+                href: HOSPITAL_INFO.mapsLink,
+              },
+              {
+                icon: Phone,
+                title: "24×7 Helpline",
+                desc: HOSPITAL_INFO.phoneDisplay,
+                href: HOSPITAL_INFO.phoneHref,
+              },
+              {
+                icon: MessageCircle,
+                title: "WhatsApp Desk",
+                desc: "Instant booking support",
+                href: `https://wa.me/${HOSPITAL_INFO.whatsappNumber}`,
+              },
+              {
+                icon: Mail,
+                title: "Email Us",
+                desc: HOSPITAL_INFO.email,
+                href: `mailto:${HOSPITAL_INFO.email}`,
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <a
+                  key={item.title}
+                  href={item.href}
+                  target={item.href.startsWith("http") ? "_blank" : undefined}
+                  rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  className="rounded-2xl p-5 bg-slate-50 border border-slate-200 hover:border-teal-300 hover:bg-teal-50/40 transition-colors flex items-start gap-4"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-brand-navy text-white flex items-center justify-center shrink-0">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-heading font-bold text-sm text-brand-navy">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-slate-600 mt-1 break-all">
+                      {item.desc}
+                    </p>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

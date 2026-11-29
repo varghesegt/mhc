@@ -1,78 +1,296 @@
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useState, useMemo } from "react";
+import { Link } from "react-router-dom";
+import {
+  Search,
+  ArrowRight,
+  CalendarCheck,
+  HeartPulse,
+  Bone,
+  Activity,
+  Droplets,
+  Wind,
+  Baby,
+  Ear,
+  Sparkles,
+  Syringe,
+  Smile,
+  HeartHandshake,
+  Stethoscope,
+  Scissors,
+  ShieldCheck,
+  Brain,
+  Microscope,
+  Layers,
+  Scan,
+  Shield,
+} from "lucide-react";
+import { DEPARTMENTS } from "../data/hospitalData";
 
-const departments = [
-  { id: 1, title: "Anesthesiology", image: "/images/departments/anesthesia.png", desc: "Safe and advanced anesthesia services for all surgeries." },
-  { id: 2, title: "Cardiology", image: "/images/departments/cardiology.png", desc: "Comprehensive cardiac care with advanced cath lab." },
-  { id: 3, title: "Dentistry", image: "/images/departments/dentistry.png", desc: "Complete dental, cosmetic & oral health services." },
-  { id: 4, title: "Dermatology", image: "/images/departments/dermatology.png", desc: "Skin, hair, laser treatments & cosmetic dermatology." },
-  { id: 5, title: "ENT (Ear, Nose & Throat)", image: "/images/departments/ent.png", desc: "Advanced ENT screening, surgery & hearing solutions." },
-  { id: 6, title: "Gynaecology & Obstetrics", image: "/images/departments/gynaecology.png", desc: "Pregnancy care, fertility, women’s health & delivery services." },
-  { id: 7, title: "General Medicine", image: "/images/departments/generalmedicine.png", desc: "Primary treatment for medical conditions & chronic care." },
-  { id: 8, title: "Gastroenterology", image: "/images/departments/gastroenterology.png", desc: "Liver, pancreas & digestive system treatment with expert endoscopy care." },
-  { id: 9, title: "Neurology", image: "/images/departments/neurology.png", desc: "Brain, spine, stroke management & neurological therapy." },
-  { id: 10, title: "Nephrology", image: "/images/departments/nephrology.png", desc: "Kidney care, dialysis & renal disease management." },
-  { id: 11, title: "Orthopaedics", image: "/images/departments/orthopedics.png", desc: "Joint replacements, trauma care & sports injury treatment." },
-  { id: 12, title: "Oncology", image: "/images/departments/oncology.png", desc: "Cancer treatment, chemotherapy & ongoing monitoring." },
-  { id: 13, title: "Psychiatry", image: "/images/departments/psychiatry.png", desc: "Mental health, counselling & emotional wellness." },
-  { id: 14, title: "Pulmonology", image: "/images/departments/pulmonology.png", desc: "Asthma, COPD, lung infections & respiratory support." },
-  { id: 15, title: "Pathology", image: "/images/departments/pathology.png", desc: "Accurate diagnostics with advanced lab technologies." },
-  { id: 16, title: "Paediatrics", image: "/images/departments/pediatrics.png", desc: "Complete health & vaccination for infants and children." },
-  { id: 17, title: "Plastic Surgery", image: "/images/departments/plasticsurgery.png", desc: "Cosmetic, reconstructive & trauma corrective surgery." },
-  { id: 18, title: "Radiology", image: "/images/departments/radiology.png", desc: "Digital X-ray, ultrasound, scans & quality imaging." },
-  { id: 19, title: "Urology", image: "/images/departments/urology.png", desc: "Urinary tract, kidney stone & male reproductive care." },
-];
+const ICON_MAP = {
+  HeartPulse,
+  Bone,
+  Activity,
+  Droplets,
+  Wind,
+  Baby,
+  Ear,
+  Sparkles,
+  Syringe,
+  Smile,
+  HeartHandshake,
+  Stethoscope,
+  Scissors,
+  ShieldCheck,
+  Brain,
+  Microscope,
+  Layers,
+  Scan,
+  Shield,
+};
 
 export default function Departments() {
+  const [query, setQuery] = useState("");
+  const [viewMode, setViewMode] = useState("all"); // 'all' | 'featured'
+
+  const filtered = useMemo(() => {
+    const q = query.toLowerCase().trim();
+    return DEPARTMENTS.filter((d) => {
+      if (viewMode === "featured" && !d.image) return false;
+      if (!q) return true;
+      return (
+        d.title.toLowerCase().includes(q) ||
+        d.category.toLowerCase().includes(q) ||
+        d.desc.toLowerCase().includes(q) ||
+        d.highlights.some((h) => h.toLowerCase().includes(q))
+      );
+    });
+  }, [query, viewMode]);
+
+  const featuredDepts = filtered.filter((d) => Boolean(d.image));
+  const clinicalDepts = filtered.filter((d) => !d.image);
+
   return (
-    <section className="relative py-20 bg-gradient-to-br from-blue-50 via-white to-blue-100 overflow-hidden">
-      
-      {/* Background Soft Glow */}
-      <div className="absolute -top-20 -left-20 w-96 h-96 bg-blue-200/30 rounded-full blur-3xl"></div>
-      <div className="absolute bottom-0 -right-20 w-96 h-96 bg-cyan-200/30 rounded-full blur-3xl"></div>
-
-      <div className="relative max-w-7xl mx-auto px-6">
-        
-        {/* Title */}
-        <motion.h2
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="text-4xl md:text-5xl font-extrabold text-center bg-clip-text text-transparent bg-gradient-to-r from-blue-900 to-cyan-700 mb-14"
-        >
-          Our Specialities
-        </motion.h2>
-
-        {/* Departments Grid */}
-        <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-          {departments.map((d) => (
-            <motion.div
-              key={d.id}
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5 }}
-              whileHover={{ y: -8, scale: 1.02 }}
-              className="backdrop-blur-md bg-white/70 border border-white/40 rounded-3xl shadow-xl hover:shadow-2xl transition overflow-hidden"
-            >
-              {/* Image */}
-              <div className="h-40">
-                <img
-                  src={d.image}
-                  alt={d.title}
-                  className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
-                />
-              </div>
-
-              {/* Content */}
-              <div className="p-5">
-                <h4 className="text-lg font-semibold text-blue-800">{d.title}</h4>
-                <p className="text-sm text-gray-700 mt-1 leading-relaxed">{d.desc}</p>
-              </div>
-            </motion.div>
-          ))}
+    <div className="bg-slate-50 text-slate-900 min-h-screen">
+      {/* Header */}
+      <section className="bg-brand-navy text-white py-16 border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-semibold uppercase tracking-wider mb-4">
+              19 Clinical Departments
+            </span>
+            <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight">
+              Medical & Surgical Specialities
+            </h1>
+            <p className="mt-4 text-slate-300 text-base sm:text-lg leading-relaxed">
+              Integrated multidisciplinary care uniting senior consultants,
+              precision diagnostics, and modern surgical suites under one roof.
+            </p>
+          </div>
         </div>
+      </section>
 
+      {/* Search & Filter Toolbar */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-7 relative z-10">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-card p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-center gap-3 flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
+            <Search className="w-4 h-4 text-teal-600 shrink-0" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search specialities, procedures, or symptoms..."
+              className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 border-0 focus:ring-0 p-0"
+            />
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setViewMode("all")}
+              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${
+                viewMode === "all"
+                  ? "bg-brand-navy text-white"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+              }`}
+            >
+              All Specialities ({DEPARTMENTS.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("featured")}
+              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${
+                viewMode === "featured"
+                  ? "bg-brand-navy text-white"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+              }`}
+            >
+              Centres of Excellence (8)
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-16">
+        {filtered.length === 0 && (
+          <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+            <p className="text-slate-600 text-sm">
+              No specialities matched “{query}”.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setViewMode("all");
+              }}
+              className="mt-4 px-4 py-2 rounded-xl bg-teal-50 text-teal-800 text-xs font-semibold hover:bg-teal-100"
+            >
+              Reset Filter
+            </button>
+          </div>
+        )}
+
+        {/* Featured Departments (Verified Photography Only) */}
+        {featuredDepts.length > 0 && (
+          <section>
+            <div className="mb-8">
+              <span className="text-xs font-bold uppercase tracking-widest text-teal-700">
+                Core Clinical Units
+              </span>
+              <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-brand-navy">
+                Featured Centres of Excellence
+              </h2>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {featuredDepts.map((d) => (
+                <article
+                  key={d.id}
+                  className="group bg-white rounded-2xl border border-slate-200 shadow-card hover:shadow-card-hover transition-all overflow-hidden flex flex-col"
+                >
+                  <div className="aspect-[16/10] overflow-hidden bg-slate-100">
+                    <img
+                      src={d.image}
+                      alt={d.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+
+                  <div className="p-5 flex-1 flex flex-col">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-teal-700">
+                      {d.category}
+                    </span>
+                    <h3 className="mt-1 font-heading font-bold text-lg text-brand-navy">
+                      {d.title}
+                    </h3>
+                    <p className="mt-2 text-xs text-slate-600 leading-relaxed flex-1">
+                      {d.desc}
+                    </p>
+
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {d.highlights.slice(0, 2).map((h) => (
+                        <span
+                          key={h}
+                          className="px-2.5 py-1 rounded-md bg-slate-100 text-[11px] font-medium text-slate-700"
+                        >
+                          {h}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <Link
+                        to={`/doctors?dept=${encodeURIComponent(d.doctorFilter)}`}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-brand-navy hover:text-teal-700"
+                      >
+                        Specialists <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                      <Link
+                        to={`/appointment?dept=${encodeURIComponent(d.doctorFilter)}`}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-800"
+                      >
+                        <CalendarCheck className="w-3.5 h-3.5" />
+                        Book
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Icon-Led Clinical Directory (Zero Empty Photo Holders) */}
+        {clinicalDepts.length > 0 && (
+          <section>
+            <div className="mb-8">
+              <span className="text-xs font-bold uppercase tracking-widest text-teal-700">
+                Comprehensive Care
+              </span>
+              <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-brand-navy">
+                Specialized Medical, Surgical & Diagnostic Units
+              </h2>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {clinicalDepts.map((d) => {
+                const Icon = ICON_MAP[d.iconName] || Stethoscope;
+                return (
+                  <article
+                    key={d.id}
+                    className="bg-white rounded-2xl border border-slate-200 shadow-card hover:shadow-card-hover hover:border-teal-300 transition-all p-6 flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-3 mb-4">
+                        <div className="w-11 h-11 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        <span className="px-2.5 py-1 rounded-full bg-slate-100 text-[11px] font-semibold text-slate-600">
+                          {d.category}
+                        </span>
+                      </div>
+
+                      <h3 className="font-heading font-bold text-lg text-brand-navy">
+                        {d.title}
+                      </h3>
+                      <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                        {d.desc}
+                      </p>
+
+                      <div className="mt-4 flex flex-wrap gap-1.5">
+                        {d.highlights.map((h) => (
+                          <span
+                            key={h}
+                            className="px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200/80 text-[11px] font-medium text-slate-700"
+                          >
+                            {h}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                      <Link
+                        to={`/doctors?dept=${encodeURIComponent(d.doctorFilter)}`}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-navy hover:text-teal-700"
+                      >
+                        View Specialists <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                      <Link
+                        to={`/appointment?dept=${encodeURIComponent(d.doctorFilter)}`}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-800"
+                      >
+                        <CalendarCheck className="w-3.5 h-3.5" />
+                        Book Consult
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
       </div>
-    </section>
+    </div>
   );
 }
