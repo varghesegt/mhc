@@ -9,13 +9,18 @@
   html {
     scroll-behavior: smooth;
     font-family: "Inter", system-ui, -apple-system, sans-serif;
-    background-color: #f8fafc;
+    background-color: #fafbfd;
     color: #0f172a;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
     letter-spacing: -0.025em;
+  }
+
+  ::selection {
+    background-color: rgba(13, 148, 136, 0.16);
+    color: #071a2f;
   }
 }
 
@@ -27,17 +32,28 @@
   display: none;
 }
 
-/* Custom Swiper pagination dots */
+/* Subtle architectural clinical dot pattern */
+.bg-clinical-dots {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.bg-clinical-dots-dark {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Custom Swiper pagination */
 .swiper-pagination-bullet {
   background: #cbd5e1;
   opacity: 1;
   width: 8px;
   height: 8px;
-  transition: all 0.25s ease;
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .swiper-pagination-bullet-active {
   background: #0d9488;
-  width: 24px;
+  width: 26px;
   border-radius: 9999px;
 }

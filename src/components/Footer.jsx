@@ -9,7 +9,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-brand-dark text-slate-300 border-t border-slate-800">
+    <footer className="bg-brand-dark text-slate-300 border-t border-slate-800 pb-16 md:pb-0">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
         {/* Brand Summary */}
         <div className="lg:col-span-4 space-y-4">
@@ -17,7 +17,7 @@ export default function Footer() {
             <img
               src="/logo.png"
               alt="MHC Hospital Logo"
-              className="h-11 w-auto object-contain bg-white rounded-lg p-1"
+              className="h-11 w-auto object-contain bg-white rounded-xl p-1"
             />
             <div>
               <h4 className="font-heading text-lg font-bold text-white">
@@ -43,7 +43,7 @@ export default function Footer() {
 
         {/* Contact Details */}
         <div className="lg:col-span-3 space-y-4">
-          <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
+          <h4 className="text-xs font-bold uppercase tracking-wider text-white">
             Contact & Helpline
           </h4>
           <ul className="space-y-3.5 text-sm">
@@ -81,7 +81,7 @@ export default function Footer() {
 
         {/* Quick Links */}
         <div className="lg:col-span-2 space-y-4">
-          <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
+          <h4 className="text-xs font-bold uppercase tracking-wider text-white">
             Hospital
           </h4>
           <ul className="space-y-2.5 text-sm">
@@ -107,7 +107,7 @@ export default function Footer() {
 
         {/* Location Map */}
         <div className="lg:col-span-3 space-y-4">
-          <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
+          <h4 className="text-xs font-bold uppercase tracking-wider text-white">
             Locate Us
           </h4>
           <div className="rounded-xl overflow-hidden border border-white/10 bg-slate-900">
@@ -126,7 +126,7 @@ export default function Footer() {
       </div>
 
       {/* Bottom Legal Bar */}
-      <div className="border-t border-white/10 bg-black/20">
+      <div className="border-t border-white/10 bg-black/25">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
           <p>
             © {new Date().getFullYear()} {HOSPITAL_INFO.fullName}. All rights reserved.

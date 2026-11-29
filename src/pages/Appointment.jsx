@@ -10,18 +10,13 @@ import {
   ShieldCheck,
   UserCheck,
   X,
+  Check,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { DOCTORS, DOCTOR_CATEGORIES, HOSPITAL_INFO } from "../data/hospitalData";
 
-const timeSlots = [
-  "09:00 AM",
-  "10:30 AM",
-  "12:00 PM",
-  "03:00 PM",
-  "04:30 PM",
-  "06:00 PM",
-];
+const MORNING_SLOTS = ["09:00 AM", "10:30 AM", "12:00 PM"];
+const EVENING_SLOTS = ["03:00 PM", "04:30 PM", "06:00 PM"];
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
@@ -46,7 +41,7 @@ function ConfirmModal({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-brand-navy/60 backdrop-blur-sm flex items-center justify-center p-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -57,7 +52,7 @@ function ConfirmModal({
             initial={{ y: 24, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 24, opacity: 0 }}
-            className="bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 w-full max-w-md relative"
+            className="bg-white rounded-3xl shadow-elevated border border-slate-200 p-6 w-full max-w-md relative"
           >
             <button
               type="button"
@@ -75,7 +70,7 @@ function ConfirmModal({
               Confirm Appointment Request
             </h3>
 
-            <div className="mt-4 rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-sm">
+            <div className="mt-4 rounded-2xl bg-brand-ivory border border-slate-200 p-4 space-y-2.5 text-sm">
               <div className="flex justify-between gap-2">
                 <span className="text-slate-500">Doctor</span>
                 <span className="font-semibold text-brand-navy text-right">
@@ -85,16 +80,20 @@ function ConfirmModal({
               <div className="flex justify-between gap-2">
                 <span className="text-slate-500">Department</span>
                 <span className="font-medium text-slate-800 text-right">
-                  {doctor ? doctor.dept : department === "All" ? "General Consultation" : department}
+                  {doctor
+                    ? doctor.dept
+                    : department === "All"
+                    ? "General Consultation"
+                    : department}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
                 <span className="text-slate-500">Date & Time</span>
-                <span className="font-medium text-teal-700 text-right">
+                <span className="font-semibold text-teal-700 text-right">
                   {date} • {time}
                 </span>
               </div>
-              <div className="flex justify-between gap-2 pt-2 border-t border-slate-200">
+              <div className="flex justify-between gap-2 pt-2.5 border-t border-slate-200">
                 <span className="text-slate-500">Patient</span>
                 <span className="font-semibold text-slate-900 text-right">
                   {name} ({phone})
@@ -186,6 +185,10 @@ export default function Appointment() {
     [selectedDoctorSlug]
   );
 
+  const step1Done = true;
+  const step2Done = Boolean(date && time);
+  const step3Done = Boolean(name.trim() && phone.trim());
+
   const getGreeting = () => {
     const hour = new Date().getHours();
     if (hour < 12) return "Good morning";
@@ -240,9 +243,9 @@ export default function Appointment() {
   };
 
   return (
-    <div className="bg-slate-50 min-h-screen">
+    <div className="bg-brand-ivory min-h-screen">
       {/* Header */}
-      <section className="bg-brand-navy text-white py-14 border-b border-white/10">
+      <section className="bg-brand-navy bg-clinical-dots-dark text-white py-14 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link
             to="/doctors"
@@ -252,13 +255,45 @@ export default function Appointment() {
             Browse All Specialists
           </Link>
           <h1 className="text-3xl sm:text-4xl font-extrabold">
-            Book an Appointment
+            Book an{" "}
+            <span className="font-serif italic font-normal text-emerald-300">
+              Outpatient Appointment
+            </span>
           </h1>
           <p className="mt-2 text-slate-300 text-sm sm:text-base max-w-2xl">
-            Select your department and preferred specialist, choose a date and
-            outpatient slot, and send your request directly to our reception
+            Select your department and preferred specialist, pick a convenient
+            morning or evening OPD slot, and confirm directly with our reception
             desk.
           </p>
+
+          {/* 3-Step Progress Tracker */}
+          <div className="mt-8 grid grid-cols-3 gap-3 max-w-xl">
+            {[
+              { num: "1", label: "Specialist", done: step1Done },
+              { num: "2", label: "Date & Slot", done: step2Done },
+              { num: "3", label: "Patient Info", done: step3Done },
+            ].map((st) => (
+              <div
+                key={st.num}
+                className={`rounded-xl px-3.5 py-2.5 border flex items-center gap-2.5 text-xs font-semibold transition-colors ${
+                  st.done
+                    ? "bg-teal-500/20 border-teal-400/40 text-emerald-200"
+                    : "bg-white/5 border-white/15 text-slate-300"
+                }`}
+              >
+                <span
+                  className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${
+                    st.done
+                      ? "bg-emerald-400 text-brand-navy"
+                      : "bg-white/15 text-white"
+                  }`}
+                >
+                  {st.done ? <Check className="w-3 h-3" /> : st.num}
+                </span>
+                <span className="truncate">{st.label}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -307,7 +342,83 @@ export default function Appointment() {
               </div>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Preferred Date *
+              </label>
+              <div className="relative flex items-center">
+                <Calendar className="w-4 h-4 text-teal-600 absolute left-3.5 pointer-events-none" />
+                <input
+                  type="date"
+                  required
+                  min={todayISO()}
+                  max={maxDateISO()}
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 pl-10 pr-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <label className="block text-xs font-semibold text-slate-700">
+                Preferred OPD Time Slot *
+              </label>
+
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                  Morning Session
+                </p>
+                <div className="grid grid-cols-3 gap-2.5">
+                  {MORNING_SLOTS.map((slot) => {
+                    const active = time === slot;
+                    return (
+                      <button
+                        key={slot}
+                        type="button"
+                        onClick={() => setTime(slot)}
+                        className={`py-2.5 px-3 rounded-xl text-xs font-semibold border transition-colors flex items-center justify-center gap-1.5 ${
+                          active
+                            ? "bg-brand-teal text-white border-brand-teal shadow-sm"
+                            : "border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-300 hover:bg-teal-50/40"
+                        }`}
+                      >
+                        <Clock className="w-3.5 h-3.5" />
+                        {slot}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                  Afternoon & Evening Session
+                </p>
+                <div className="grid grid-cols-3 gap-2.5">
+                  {EVENING_SLOTS.map((slot) => {
+                    const active = time === slot;
+                    return (
+                      <button
+                        key={slot}
+                        type="button"
+                        onClick={() => setTime(slot)}
+                        className={`py-2.5 px-3 rounded-xl text-xs font-semibold border transition-colors flex items-center justify-center gap-1.5 ${
+                          active
+                            ? "bg-brand-teal text-white border-brand-teal shadow-sm"
+                            : "border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-300 hover:bg-teal-50/40"
+                        }`}
+                      >
+                        <Clock className="w-3.5 h-3.5" />
+                        {slot}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4 pt-1">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Patient Full Name *
@@ -339,50 +450,6 @@ export default function Appointment() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Preferred Date *
-              </label>
-              <div className="relative flex items-center">
-                <Calendar className="w-4 h-4 text-teal-600 absolute left-3.5 pointer-events-none" />
-                <input
-                  type="date"
-                  required
-                  min={todayISO()}
-                  max={maxDateISO()}
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 pl-10 pr-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-2">
-                Preferred Time Slot *
-              </label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                {timeSlots.map((slot) => {
-                  const active = time === slot;
-                  return (
-                    <button
-                      key={slot}
-                      type="button"
-                      onClick={() => setTime(slot)}
-                      className={`py-2.5 px-3 rounded-xl text-xs font-semibold border transition-colors flex items-center justify-center gap-1.5 ${
-                        active
-                          ? "bg-brand-teal text-white border-brand-teal shadow-sm"
-                          : "border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-300 hover:bg-teal-50/40"
-                      }`}
-                    >
-                      <Clock className="w-3.5 h-3.5" />
-                      {slot}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Symptoms or Reason for Visit (optional)
               </label>
               <textarea
@@ -409,55 +476,83 @@ export default function Appointment() {
             </button>
           </form>
 
-          {/* Summary Sidebar */}
+          {/* Live Outpatient Booking Pass Sidebar */}
           <aside className="lg:col-span-5 space-y-5">
-            <div className="bg-white rounded-3xl border border-slate-200 shadow-card p-6">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
-                Selected Consultant
-              </span>
+            <div className="bg-white rounded-3xl border border-slate-200 shadow-card overflow-hidden">
+              <div className="bg-brand-navy text-white px-6 py-4 flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                  Live Booking Summary
+                </span>
+                <span className="text-[11px] font-medium text-slate-300">
+                  OPD Pass
+                </span>
+              </div>
 
-              {selectedDoctor ? (
-                <div className="mt-4 flex items-center gap-4">
-                  {selectedDoctor.image ? (
-                    <img
-                      src={selectedDoctor.image}
-                      alt={selectedDoctor.name}
-                      className="w-20 h-20 rounded-2xl object-cover object-top border border-slate-200 shrink-0"
-                    />
-                  ) : (
-                    <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-brand-navy to-teal-700 text-white font-heading font-extrabold text-xl flex items-center justify-center shrink-0">
-                      {selectedDoctor.initials}
+              <div className="p-6 space-y-5">
+                {selectedDoctor ? (
+                  <div className="flex items-center gap-4">
+                    {selectedDoctor.image ? (
+                      <img
+                        src={selectedDoctor.image}
+                        alt={selectedDoctor.name}
+                        className="w-16 h-16 rounded-2xl object-cover object-top border border-slate-200 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-navy to-teal-700 text-white font-heading font-extrabold text-lg flex items-center justify-center shrink-0">
+                        {selectedDoctor.initials}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <h2 className="font-heading font-bold text-lg text-brand-navy truncate">
+                        {selectedDoctor.name}
+                      </h2>
+                      <p className="text-xs font-semibold text-teal-700 mt-0.5 truncate">
+                        {selectedDoctor.degree}
+                      </p>
+                      <p className="text-xs text-slate-500 mt-0.5 truncate">
+                        {selectedDoctor.dept}
+                      </p>
                     </div>
-                  )}
-                  <div className="min-w-0">
-                    <h2 className="font-heading font-bold text-lg text-brand-navy">
-                      {selectedDoctor.name}
-                    </h2>
-                    <p className="text-xs font-semibold text-teal-700 mt-0.5">
-                      {selectedDoctor.degree}
-                    </p>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      {selectedDoctor.dept}
-                    </p>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-4">
+                    <div className="w-14 h-14 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                      <UserCheck className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <h2 className="font-heading font-bold text-base text-brand-navy">
+                        Any Available Specialist
+                      </h2>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {selectedDept === "All"
+                          ? "Triage desk will assign the appropriate consultant."
+                          : `Speciality: ${selectedDept}`}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                <div className="border-t border-dashed border-slate-200 pt-4 space-y-2.5 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Preferred Date</span>
+                    <span className="font-semibold text-brand-navy">
+                      {date || "Not selected"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Time Slot</span>
+                    <span className="font-semibold text-teal-700">
+                      {time || "Not selected"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Patient</span>
+                    <span className="font-semibold text-slate-900">
+                      {name.trim() || "—"}
+                    </span>
                   </div>
                 </div>
-              ) : (
-                <div className="mt-4 flex items-center gap-4">
-                  <div className="w-16 h-16 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
-                    <UserCheck className="w-7 h-7" />
-                  </div>
-                  <div>
-                    <h2 className="font-heading font-bold text-base text-brand-navy">
-                      Any Available Specialist
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      {selectedDept === "All"
-                        ? "Our outpatient triage desk will assign the right specialist."
-                        : `Department: ${selectedDept}`}
-                    </p>
-                  </div>
-                </div>
-              )}
+              </div>
             </div>
 
             <div className="bg-white rounded-3xl border border-slate-200 shadow-card p-6 space-y-4">

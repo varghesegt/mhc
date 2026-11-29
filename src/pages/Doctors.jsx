@@ -11,10 +11,13 @@ import {
   GraduationCap,
   Stethoscope,
   ArrowUpRight,
+  CalendarCheck,
+  UserCheck,
 } from "lucide-react";
 import { DOCTORS, DOCTOR_CATEGORIES } from "../data/hospitalData";
 
-const timeSlots = ["09:00 AM", "10:00 AM", "11:30 AM", "03:00 PM", "05:00 PM"];
+const MORNING_SLOTS = ["09:00 AM", "10:00 AM", "11:30 AM"];
+const EVENING_SLOTS = ["03:00 PM", "05:00 PM", "06:30 PM"];
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
@@ -31,31 +34,51 @@ const getGreeting = () => {
   return "Good Evening";
 };
 
-function BookingModal({ open, onClose, onConfirm, doctor, date, time }) {
+function QuickBookModal({ open, onClose, doctor }) {
+  const [date, setDate] = useState(todayISO());
+  const [time, setTime] = useState("10:00 AM");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const inputRef = useRef(null);
 
   useEffect(() => {
     if (open) {
-      setTimeout(() => inputRef.current?.focus(), 80);
-    } else {
+      setDate(todayISO());
+      setTime("10:00 AM");
       setName("");
       setPhone("");
+      setTimeout(() => inputRef.current?.focus(), 80);
     }
-  }, [open]);
+  }, [open, doctor]);
 
-  const handleSubmit = (e) => {
+  const handleConfirm = (e) => {
     e.preventDefault();
-    if (!name.trim()) return;
-    onConfirm(name.trim(), phone.trim());
+    if (!doctor || !name.trim() || !date || !time) return;
+
+    const msg =
+      `Hello MHC Hospital, ${getGreeting()}.\n\n` +
+      `I would like to book an appointment:\n` +
+      `Doctor: ${doctor.name}\n` +
+      `Qualification: ${doctor.degree}\n` +
+      `Department: ${doctor.dept}\n` +
+      `Date: ${date}\n` +
+      `Time: ${time}\n` +
+      `Patient Name: ${name.trim()}` +
+      (phone.trim() ? `\nContact: ${phone.trim()}` : "");
+
+    window.open(
+      `https://wa.me/${doctor.whatsapp}?text=${encodeURIComponent(msg)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+    onClose();
   };
 
   return (
     <AnimatePresence>
-      {open && (
+      {open && doctor && (
         <motion.div
-          className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-brand-navy/60 backdrop-blur-sm flex items-center justify-center p-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -63,148 +86,160 @@ function BookingModal({ open, onClose, onConfirm, doctor, date, time }) {
         >
           <motion.div
             onClick={(e) => e.stopPropagation()}
-            initial={{ scale: 0.96, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.96, opacity: 0 }}
-            className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 relative"
+            initial={{ scale: 0.96, opacity: 0, y: 12 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            exit={{ scale: 0.96, opacity: 0, y: 12 }}
+            className="bg-white rounded-3xl border border-slate-200 shadow-elevated max-w-lg w-full overflow-hidden relative"
           >
-            <button
-              type="button"
-              aria-label="Close booking dialog"
-              onClick={onClose}
-              className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
-              Confirm Consultation
-            </span>
-            <h2 className="text-xl font-bold text-brand-navy mt-1">
-              {doctor?.name}
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">{doctor?.dept}</p>
-
-            <div className="mt-4 px-3.5 py-2.5 rounded-xl bg-teal-50 border border-teal-100 text-xs font-medium text-teal-900 flex items-center justify-between">
-              <span>Date: {date}</span>
-              <span>Time: {time}</span>
+            <div className="bg-brand-navy text-white p-6 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5 min-w-0">
+                {doctor.image ? (
+                  <img
+                    src={doctor.image}
+                    alt={doctor.name}
+                    className="w-14 h-14 rounded-2xl object-cover object-top border border-white/20 shrink-0"
+                  />
+                ) : (
+                  <div className="w-14 h-14 rounded-2xl bg-teal-600 text-white font-heading font-bold text-base flex items-center justify-center shrink-0">
+                    {doctor.initials}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                    Instant Outpatient Slot
+                  </span>
+                  <h2 className="text-lg font-bold truncate">{doctor.name}</h2>
+                  <p className="text-xs text-slate-300 truncate">{doctor.dept}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Close booking dialog"
+                onClick={onClose}
+                className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+            <form onSubmit={handleConfirm} className="p-6 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Patient Full Name *
+                  Preferred Date
                 </label>
-                <input
-                  ref={inputRef}
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Enter patient name"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
-                />
+                <div className="relative flex items-center">
+                  <Calendar className="w-4 h-4 text-teal-600 absolute left-3.5 pointer-events-none" />
+                  <input
+                    type="date"
+                    required
+                    min={todayISO()}
+                    max={maxDateISO()}
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Phone Number (optional)
+              <div className="space-y-2.5">
+                <label className="block text-xs font-semibold text-slate-700">
+                  Select Time Slot
                 </label>
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="e.g., +91 98765 43210"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
-                />
+                <div className="space-y-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    Morning OPD
+                  </p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {MORNING_SLOTS.map((slot) => (
+                      <button
+                        key={slot}
+                        type="button"
+                        onClick={() => setTime(slot)}
+                        className={`py-2 px-2 rounded-xl text-xs font-semibold border transition-colors flex items-center justify-center gap-1 ${
+                          time === slot
+                            ? "bg-brand-teal text-white border-brand-teal"
+                            : "bg-slate-50 border-slate-200 text-slate-700 hover:border-teal-300"
+                        }`}
+                      >
+                        <Clock className="w-3 h-3" />
+                        {slot}
+                      </button>
+                    ))}
+                  </div>
+
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 pt-1">
+                    Afternoon & Evening OPD
+                  </p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {EVENING_SLOTS.map((slot) => (
+                      <button
+                        key={slot}
+                        type="button"
+                        onClick={() => setTime(slot)}
+                        className={`py-2 px-2 rounded-xl text-xs font-semibold border transition-colors flex items-center justify-center gap-1 ${
+                          time === slot
+                            ? "bg-brand-teal text-white border-brand-teal"
+                            : "bg-slate-50 border-slate-200 text-slate-700 hover:border-teal-300"
+                        }`}
+                      >
+                        <Clock className="w-3 h-3" />
+                        {slot}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
 
-              <button
-                type="submit"
-                className="w-full py-3 rounded-xl bg-brand-teal hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition-colors flex items-center justify-center gap-2"
-              >
-                <Send className="w-4 h-4" />
-                Send via WhatsApp
-              </button>
+              <div className="grid sm:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Patient Name *
+                  </label>
+                  <input
+                    ref={inputRef}
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Enter patient name"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Mobile Number
+                  </label>
+                  <input
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+91 98765 43210"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-2 flex items-center gap-3">
+                <button
+                  type="submit"
+                  className="flex-1 py-3 rounded-xl bg-brand-teal hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition-colors flex items-center justify-center gap-2"
+                >
+                  <Send className="w-4 h-4" />
+                  Confirm via WhatsApp
+                </button>
+                <a
+                  href={`tel:${doctor.phone}`}
+                  className="py-3 px-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-brand-navy text-sm font-semibold flex items-center justify-center gap-1.5"
+                >
+                  <Phone className="w-4 h-4 text-teal-600" />
+                  Call
+                </a>
+              </div>
             </form>
           </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
-  );
-}
-
-function DoctorBookingControls({
-  doctor,
-  selectedDate,
-  setSelectedDate,
-  selectedTime,
-  setSelectedTime,
-  onOpenModal,
-}) {
-  const ready = Boolean(selectedDate && selectedTime);
-
-  return (
-    <div className="space-y-3 pt-3 border-t border-slate-100">
-      <div className="flex items-center gap-2">
-        <Calendar className="w-4 h-4 text-teal-600 shrink-0" />
-        <input
-          type="date"
-          aria-label={`Select appointment date for ${doctor.name}`}
-          min={todayISO()}
-          max={maxDateISO()}
-          value={selectedDate || ""}
-          onChange={(e) => setSelectedDate(doctor.id, e.target.value)}
-          className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
-        />
-      </div>
-
-      <div className="flex items-start gap-2">
-        <Clock className="w-4 h-4 text-teal-600 shrink-0 mt-1" />
-        <div className="flex flex-wrap gap-1.5">
-          {timeSlots.map((slot) => {
-            const active = selectedTime === slot;
-            return (
-              <button
-                key={slot}
-                type="button"
-                onClick={() => setSelectedTime(doctor.id, slot)}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ${
-                  active
-                    ? "bg-brand-teal text-white border-brand-teal"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:text-teal-800"
-                }`}
-              >
-                {slot}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2 pt-1">
-        <button
-          type="button"
-          onClick={() => onOpenModal(doctor)}
-          disabled={!ready}
-          className={`py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
-            ready
-              ? "bg-brand-teal hover:bg-teal-700 text-white shadow-sm"
-              : "bg-slate-100 text-slate-400 cursor-not-allowed"
-          }`}
-        >
-          <Send className="w-3.5 h-3.5" />
-          Book Slot
-        </button>
-
-        <a
-          href={`tel:${doctor.phone}`}
-          className="py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
-        >
-          <Phone className="w-3.5 h-3.5 text-teal-600" />
-          Call Desk
-        </a>
-      </div>
-    </div>
   );
 }
 
@@ -219,10 +254,7 @@ export default function Doctors() {
     );
     return match || "All";
   });
-
-  const [selectedDate, setSelectedDate] = useState({});
-  const [selectedTime, setSelectedTime] = useState({});
-  const [modal, setModal] = useState({ open: false, doctor: null });
+  const [bookingDoctor, setBookingDoctor] = useState(null);
 
   useEffect(() => {
     const paramDept = searchParams.get("dept");
@@ -235,6 +267,14 @@ export default function Doctors() {
       if (match) setActiveCategory(match);
     }
   }, [searchParams]);
+
+  const categoryCounts = useMemo(() => {
+    const counts = { All: DOCTORS.length };
+    DOCTORS.forEach((d) => {
+      counts[d.category] = (counts[d.category] || 0) + 1;
+    });
+    return counts;
+  }, []);
 
   const handleCategoryChange = (cat) => {
     setActiveCategory(cat);
@@ -264,48 +304,24 @@ export default function Doctors() {
   const photographedDoctors = filtered.filter((d) => Boolean(d.image));
   const consultantDirectory = filtered.filter((d) => !d.image);
 
-  const updateDate = (id, val) =>
-    setSelectedDate((prev) => ({ ...prev, [id]: val }));
-  const updateTime = (id, val) =>
-    setSelectedTime((prev) => ({ ...prev, [id]: val }));
-
-  const handleConfirm = (patientName, patientPhone) => {
-    const d = modal.doctor;
-    if (!d) return;
-    const msg =
-      `Hello MHC Hospital, ${getGreeting()}.\n\n` +
-      `I would like to book an appointment:\n` +
-      `Doctor: ${d.name}\n` +
-      `Qualification: ${d.degree}\n` +
-      `Department: ${d.dept}\n` +
-      `Date: ${selectedDate[d.id]}\n` +
-      `Time: ${selectedTime[d.id]}\n` +
-      `Patient Name: ${patientName}` +
-      (patientPhone ? `\nContact: ${patientPhone}` : "");
-
-    window.open(
-      `https://wa.me/${d.whatsapp}?text=${encodeURIComponent(msg)}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
-    setModal({ open: false, doctor: null });
-  };
-
   return (
-    <div className="bg-slate-50 text-slate-900 min-h-screen">
+    <div className="bg-brand-ivory text-slate-900 min-h-screen">
       {/* Header */}
-      <section className="bg-brand-navy text-white py-16 border-b border-white/10">
+      <section className="bg-brand-navy bg-clinical-dots-dark text-white py-16 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-semibold uppercase tracking-wider mb-4">
               Medical Faculty • {DOCTORS.length} Specialists
             </span>
             <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight">
-              Our Specialist Doctors
+              Our Specialist{" "}
+              <span className="font-serif italic font-normal text-emerald-300">
+                Doctors
+              </span>
             </h1>
             <p className="mt-4 text-slate-300 text-base sm:text-lg leading-relaxed">
-              Browse specialists by department, review qualifications, and select
-              a convenient date and time slot for instant booking.
+              Explore credentials, clinical focus areas, and schedule an
+              outpatient consultation in two clicks.
             </p>
           </div>
         </div>
@@ -335,7 +351,7 @@ export default function Doctors() {
               )}
             </div>
             <div className="text-xs font-semibold text-slate-500 px-1 shrink-0">
-              Showing {filtered.length} of {DOCTORS.length} doctors
+              Showing {filtered.length} of {DOCTORS.length} specialists
             </div>
           </div>
 
@@ -347,11 +363,11 @@ export default function Doctors() {
                 onClick={() => handleCategoryChange(cat)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
                   activeCategory === cat
-                    ? "bg-brand-navy text-white"
+                    ? "bg-brand-navy text-white shadow-sm"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
-                {cat}
+                {cat} ({categoryCounts[cat] || 0})
               </button>
             ))}
           </div>
@@ -380,24 +396,26 @@ export default function Doctors() {
         {/* Doctors with Verified Portraits */}
         {photographedDoctors.length > 0 && (
           <section>
-            <div className="mb-7">
-              <span className="text-xs font-bold uppercase tracking-widest text-teal-700">
-                Clinical Faculty
-              </span>
-              <h2 className="mt-1 text-2xl font-extrabold text-brand-navy">
-                Specialist Profiles ({photographedDoctors.length})
-              </h2>
+            <div className="mb-7 flex items-end justify-between gap-4">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-widest text-teal-700">
+                  Clinical Faculty
+                </span>
+                <h2 className="mt-1 text-2xl font-extrabold text-brand-navy">
+                  Specialist Profiles ({photographedDoctors.length})
+                </h2>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
               {photographedDoctors.map((d) => (
                 <article
                   key={d.id}
-                  className="bg-white rounded-2xl border border-slate-200 shadow-card hover:shadow-card-hover transition-all overflow-hidden flex flex-col"
+                  className="group bg-white rounded-2xl border border-slate-200 shadow-card hover:shadow-card-hover hover:border-teal-300 transition-all overflow-hidden flex flex-col"
                 >
                   <Link
                     to={`/doctors/${d.slug}`}
-                    className="block relative aspect-[4/5] bg-slate-100 overflow-hidden group"
+                    className="block relative aspect-[4/5] bg-slate-100 overflow-hidden"
                   >
                     <img
                       src={d.image}
@@ -405,48 +423,56 @@ export default function Doctors() {
                       loading="lazy"
                       className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-brand-navy/80 via-brand-navy/25 to-transparent" />
-                    <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-sm text-[11px] font-semibold text-brand-navy">
-                      {d.category}
-                    </span>
+                    <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-brand-navy/85 via-brand-navy/30 to-transparent" />
+                    <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                      <span className="px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm text-[11px] font-semibold text-brand-navy">
+                        {d.category}
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/90 text-white text-[10px] font-semibold">
+                        <UserCheck className="w-3 h-3" />
+                        OP Available
+                      </span>
+                    </div>
                   </Link>
 
                   <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                     <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <Link
-                          to={`/doctors/${d.slug}`}
-                          className="font-heading font-bold text-lg text-brand-navy hover:text-teal-700 transition-colors"
-                        >
-                          {d.name}
-                        </Link>
-                        <Link
-                          to={`/doctors/${d.slug}`}
-                          aria-label={`View profile for ${d.name}`}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-teal-700 hover:bg-teal-50 shrink-0"
-                        >
-                          <ArrowUpRight className="w-4 h-4" />
-                        </Link>
-                      </div>
-
-                      <p className="mt-1.5 text-xs font-medium text-teal-700 flex items-center gap-1.5">
+                      <Link
+                        to={`/doctors/${d.slug}`}
+                        className="font-heading font-bold text-lg text-brand-navy hover:text-teal-700 transition-colors block"
+                      >
+                        {d.name}
+                      </Link>
+                      <p className="mt-1.5 text-xs font-semibold text-teal-700 flex items-center gap-1.5">
                         <GraduationCap className="w-3.5 h-3.5 shrink-0" />
                         <span>{d.degree}</span>
                       </p>
-                      <p className="mt-1 text-xs text-slate-600 flex items-center gap-1.5">
+                      <p className="mt-1 text-xs text-slate-500 flex items-center gap-1.5">
                         <Stethoscope className="w-3.5 h-3.5 shrink-0 text-slate-400" />
                         <span>{d.dept}</span>
                       </p>
+                      <p className="mt-3 text-xs text-slate-600 leading-relaxed line-clamp-2">
+                        {d.bio}
+                      </p>
                     </div>
 
-                    <DoctorBookingControls
-                      doctor={d}
-                      selectedDate={selectedDate[d.id]}
-                      setSelectedDate={updateDate}
-                      selectedTime={selectedTime[d.id]}
-                      setSelectedTime={updateTime}
-                      onOpenModal={(doc) => setModal({ open: true, doctor: doc })}
-                    />
+                    <div className="pt-4 border-t border-slate-100 flex items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setBookingDoctor(d)}
+                        className="flex-1 py-2.5 px-3.5 rounded-xl bg-brand-teal hover:bg-teal-700 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+                      >
+                        <CalendarCheck className="w-3.5 h-3.5" />
+                        Book Appointment
+                      </button>
+                      <Link
+                        to={`/doctors/${d.slug}`}
+                        className="py-2.5 px-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-brand-navy text-xs font-semibold transition-colors inline-flex items-center gap-1"
+                      >
+                        Profile
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
                   </div>
                 </article>
               ))}
@@ -470,9 +496,10 @@ export default function Doctors() {
               {consultantDirectory.map((d) => (
                 <article
                   key={d.id}
-                  className="bg-white rounded-2xl border border-slate-200 shadow-card hover:shadow-card-hover transition-all p-5 flex flex-col justify-between gap-4"
+                  className="bg-white rounded-2xl border border-slate-200 shadow-card hover:shadow-card-hover hover:border-teal-300 transition-all p-5 flex flex-col justify-between gap-4 relative overflow-hidden"
                 >
-                  <div>
+                  <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-brand-navy to-teal-600" />
+                  <div className="pt-1">
                     <div className="flex items-start justify-between gap-3 mb-4">
                       <div className="flex items-center gap-3.5 min-w-0">
                         <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-brand-navy to-teal-700 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0">
@@ -490,17 +517,9 @@ export default function Doctors() {
                           </span>
                         </div>
                       </div>
-
-                      <Link
-                        to={`/doctors/${d.slug}`}
-                        aria-label={`View profile for ${d.name}`}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-teal-700 hover:bg-teal-50 shrink-0"
-                      >
-                        <ArrowUpRight className="w-4 h-4" />
-                      </Link>
                     </div>
 
-                    <p className="text-xs font-medium text-slate-700 flex items-center gap-1.5">
+                    <p className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                       <GraduationCap className="w-3.5 h-3.5 text-teal-600 shrink-0" />
                       <span>{d.degree}</span>
                     </p>
@@ -513,14 +532,23 @@ export default function Doctors() {
                     </p>
                   </div>
 
-                  <DoctorBookingControls
-                    doctor={d}
-                    selectedDate={selectedDate[d.id]}
-                    setSelectedDate={updateDate}
-                    selectedTime={selectedTime[d.id]}
-                    setSelectedTime={updateTime}
-                    onOpenModal={(doc) => setModal({ open: true, doctor: doc })}
-                  />
+                  <div className="pt-4 border-t border-slate-100 flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setBookingDoctor(d)}
+                      className="flex-1 py-2.5 px-3.5 rounded-xl bg-brand-teal hover:bg-teal-700 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+                    >
+                      <CalendarCheck className="w-3.5 h-3.5" />
+                      Book Appointment
+                    </button>
+                    <Link
+                      to={`/doctors/${d.slug}`}
+                      className="py-2.5 px-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-brand-navy text-xs font-semibold transition-colors inline-flex items-center gap-1"
+                    >
+                      Profile
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
                 </article>
               ))}
             </div>
@@ -528,13 +556,10 @@ export default function Doctors() {
         )}
       </div>
 
-      <BookingModal
-        open={modal.open}
-        doctor={modal.doctor}
-        date={modal.doctor ? selectedDate[modal.doctor.id] : ""}
-        time={modal.doctor ? selectedTime[modal.doctor.id] : ""}
-        onClose={() => setModal({ open: false, doctor: null })}
-        onConfirm={handleConfirm}
+      <QuickBookModal
+        open={Boolean(bookingDoctor)}
+        doctor={bookingDoctor}
+        onClose={() => setBookingDoctor(null)}
       />
     </div>
   );

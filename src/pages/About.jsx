@@ -9,7 +9,12 @@ import {
   CheckCircle2,
   Award,
 } from "lucide-react";
-import { HOSPITAL_INFO, HOSPITAL_STATS, FOUNDERS } from "../data/hospitalData";
+import {
+  HOSPITAL_INFO,
+  HOSPITAL_STATS,
+  FOUNDERS,
+  PATIENT_JOURNEY,
+} from "../data/hospitalData";
 
 function Counter({ end, suffix = "" }) {
   const [count, setCount] = useState(0);
@@ -26,7 +31,7 @@ function Counter({ end, suffix = "" }) {
       } else {
         setCount(Math.floor(current));
       }
-    }, 28);
+    }, 26);
     return () => clearInterval(timer);
   }, [end]);
 
@@ -40,21 +45,24 @@ function Counter({ end, suffix = "" }) {
 
 export default function About() {
   return (
-    <div className="bg-slate-50 text-slate-900">
+    <div className="bg-brand-ivory text-slate-900">
       {/* Page Header */}
-      <section className="bg-brand-navy text-white py-16 lg:py-20 border-b border-white/10">
+      <section className="bg-brand-navy bg-clinical-dots-dark text-white py-16 lg:py-20 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-semibold uppercase tracking-wider mb-4">
-              About Us
+              About MHC Hospital
             </span>
             <h1 className="text-3xl sm:text-5xl font-extrabold text-white leading-tight">
-              Healing with Clinical Precision & Genuine Empathy
+              Healing with Clinical Precision &{" "}
+              <span className="font-serif italic font-normal text-emerald-300">
+                Genuine Empathy
+              </span>
             </h1>
             <p className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed">
-              {HOSPITAL_INFO.fullName} is committed to delivering dependable,
-              multi-speciality healthcare across Tiruchirappalli and surrounding
-              districts.
+              {HOSPITAL_INFO.fullName} delivers dependable, multi-speciality
+              medical and surgical care across Tiruchirappalli and central
+              Tamil Nadu.
             </p>
           </div>
         </div>
@@ -68,7 +76,7 @@ export default function About() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="lg:col-span-6"
+            className="lg:col-span-6 relative"
           >
             <div className="rounded-3xl overflow-hidden border border-slate-200 shadow-card bg-white">
               <img
@@ -77,6 +85,21 @@ export default function About() {
                 className="w-full h-auto object-cover"
               />
             </div>
+            <div className="mt-4 sm:mt-0 sm:absolute sm:-bottom-5 sm:left-6 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 shadow-elevated px-4 py-3 flex items-center gap-3">
+              <img
+                src="/logo1.png"
+                alt="MHC Crest"
+                className="h-10 w-auto object-contain"
+              />
+              <div>
+                <p className="font-heading font-bold text-xs text-brand-navy">
+                  {HOSPITAL_INFO.shortAddress}
+                </p>
+                <p className="text-[11px] text-teal-700 font-medium">
+                  24×7 Emergency & Inpatient Care
+                </p>
+              </div>
+            </div>
           </motion.div>
 
           <motion.div
@@ -84,7 +107,7 @@ export default function About() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="lg:col-span-6 space-y-5"
+            className="lg:col-span-6 space-y-5 pt-4 lg:pt-0"
           >
             <span className="text-xs font-bold uppercase tracking-widest text-teal-700">
               Our Story
@@ -94,15 +117,15 @@ export default function About() {
             </h2>
             <p className="text-slate-600 text-base leading-relaxed">
               Founded on the principle that specialized medical care should be
-              both modern and approachable, MHC Hospital serves as a comprehensive
-              centre for preventive medicine, complex surgeries, and critical
-              care recovery.
+              both modern and approachable, MHC Hospital serves as a
+              comprehensive centre for preventive medicine, complex surgeries,
+              and critical care recovery.
             </p>
             <p className="text-slate-600 text-base leading-relaxed">
               Every department collaborates seamlessly — from rapid diagnostics
-              and perioperative anaesthesia to post-operative rehabilitation — so
-              patients and families experience clarity and reassurance at every
-              step.
+              and perioperative anaesthesia to post-operative rehabilitation —
+              so patients and families experience clarity and reassurance at
+              every step.
             </p>
 
             <div className="pt-2 grid sm:grid-cols-2 gap-3">
@@ -112,9 +135,12 @@ export default function About() {
                 "Patient-First Nursing Team",
                 "Transparent, Ethical Guidance",
               ].map((point) => (
-                <div key={point} className="flex items-center gap-2 text-sm text-slate-700">
+                <div
+                  key={point}
+                  className="flex items-center gap-2 text-sm text-slate-700 bg-white rounded-xl border border-slate-200/80 px-3.5 py-2.5"
+                >
                   <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0" />
-                  <span>{point}</span>
+                  <span className="font-medium">{point}</span>
                 </div>
               ))}
             </div>
@@ -125,8 +151,9 @@ export default function About() {
       {/* Mission & Vision */}
       <section className="bg-white border-y border-slate-200/80 py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-8">
-          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-8 sm:p-10">
-            <div className="w-12 h-12 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center mb-6">
+          <div className="rounded-2xl bg-brand-ivory border border-slate-200 p-8 sm:p-10 relative overflow-hidden">
+            <div className="absolute top-0 inset-x-0 h-1 bg-brand-teal" />
+            <div className="w-12 h-12 rounded-xl bg-teal-50 text-teal-700 border border-teal-100 flex items-center justify-center mb-6">
               <HeartHandshake className="w-6 h-6" />
             </div>
             <h3 className="text-2xl font-extrabold text-brand-navy mb-3">
@@ -139,8 +166,9 @@ export default function About() {
             </p>
           </div>
 
-          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-8 sm:p-10">
-            <div className="w-12 h-12 rounded-xl bg-blue-50 text-brand-navy flex items-center justify-center mb-6">
+          <div className="rounded-2xl bg-brand-ivory border border-slate-200 p-8 sm:p-10 relative overflow-hidden">
+            <div className="absolute top-0 inset-x-0 h-1 bg-brand-navy" />
+            <div className="w-12 h-12 rounded-xl bg-blue-50 text-brand-navy border border-blue-100 flex items-center justify-center mb-6">
               <Compass className="w-6 h-6" />
             </div>
             <h3 className="text-2xl font-extrabold text-brand-navy mb-3">
@@ -148,15 +176,15 @@ export default function About() {
             </h3>
             <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
               To stand as a regional benchmark in multi-speciality medicine —
-              where clinical safety, continuous innovation, and ethical integrity
-              redefine patient trust and recovery outcomes.
+              where clinical safety, continuous innovation, and ethical
+              integrity redefine patient trust and recovery outcomes.
             </p>
           </div>
         </div>
       </section>
 
       {/* Milestones */}
-      <section className="bg-brand-navy text-white py-20">
+      <section className="bg-brand-navy bg-clinical-dots-dark text-white py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-xl mx-auto mb-12">
             <span className="text-xs font-bold uppercase tracking-widest text-emerald-300">
@@ -186,7 +214,7 @@ export default function About() {
         </div>
       </section>
 
-      {/* Leadership Team (Clean Monogram Cards — Zero Empty Photo Boxes) */}
+      {/* Leadership Team */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <div className="text-center max-w-2xl mx-auto mb-14">
           <span className="text-xs font-bold uppercase tracking-widest text-teal-700">
@@ -204,10 +232,11 @@ export default function About() {
           {FOUNDERS.map((lead) => (
             <div
               key={lead.id}
-              className="rounded-2xl bg-white border border-slate-200 shadow-card p-7 flex flex-col justify-between"
+              className="rounded-2xl bg-white border border-slate-200 shadow-card p-7 flex flex-col justify-between relative overflow-hidden"
             >
+              <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-brand-navy via-brand-teal to-emerald-500" />
               <div>
-                <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center justify-between mb-6 pt-1">
                   <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-navy to-teal-700 text-white font-heading font-extrabold text-xl flex items-center justify-center shadow-sm">
                     {lead.initials}
                   </div>
@@ -230,6 +259,30 @@ export default function About() {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Care Process */}
+      <section className="bg-white border-t border-slate-200/80 py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-3 gap-6">
+            {PATIENT_JOURNEY.map((step) => (
+              <div
+                key={step.step}
+                className="rounded-2xl bg-brand-ivory border border-slate-200 p-6"
+              >
+                <span className="font-heading text-2xl font-extrabold text-teal-700">
+                  {step.step}
+                </span>
+                <h3 className="mt-2 font-heading font-bold text-base text-brand-navy">
+                  {step.title}
+                </h3>
+                <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                  {step.desc}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

@@ -4,6 +4,7 @@ import {
   Search,
   ArrowRight,
   CalendarCheck,
+  Users,
   HeartPulse,
   Bone,
   Activity,
@@ -24,7 +25,7 @@ import {
   Scan,
   Shield,
 } from "lucide-react";
-import { DEPARTMENTS } from "../data/hospitalData";
+import { DEPARTMENTS, DOCTORS } from "../data/hospitalData";
 
 const ICON_MAP = {
   HeartPulse,
@@ -48,9 +49,18 @@ const ICON_MAP = {
   Shield,
 };
 
+function getDoctorCount(filterKey) {
+  const key = filterKey.toLowerCase();
+  return DOCTORS.filter(
+    (d) =>
+      d.category.toLowerCase().includes(key) ||
+      d.dept.toLowerCase().includes(key)
+  ).length;
+}
+
 export default function Departments() {
   const [query, setQuery] = useState("");
-  const [viewMode, setViewMode] = useState("all"); // 'all' | 'featured'
+  const [viewMode, setViewMode] = useState("all");
 
   const filtered = useMemo(() => {
     const q = query.toLowerCase().trim();
@@ -70,16 +80,19 @@ export default function Departments() {
   const clinicalDepts = filtered.filter((d) => !d.image);
 
   return (
-    <div className="bg-slate-50 text-slate-900 min-h-screen">
+    <div className="bg-brand-ivory text-slate-900 min-h-screen">
       {/* Header */}
-      <section className="bg-brand-navy text-white py-16 border-b border-white/10">
+      <section className="bg-brand-navy bg-clinical-dots-dark text-white py-16 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-semibold uppercase tracking-wider mb-4">
-              19 Clinical Departments
+              {DEPARTMENTS.length} Clinical Departments
             </span>
             <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight">
-              Medical & Surgical Specialities
+              Medical & Surgical{" "}
+              <span className="font-serif italic font-normal text-emerald-300">
+                Specialities
+              </span>
             </h1>
             <p className="mt-4 text-slate-300 text-base sm:text-lg leading-relaxed">
               Integrated multidisciplinary care uniting senior consultants,
@@ -162,60 +175,73 @@ export default function Departments() {
             </div>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {featuredDepts.map((d) => (
-                <article
-                  key={d.id}
-                  className="group bg-white rounded-2xl border border-slate-200 shadow-card hover:shadow-card-hover transition-all overflow-hidden flex flex-col"
-                >
-                  <div className="aspect-[16/10] overflow-hidden bg-slate-100">
-                    <img
-                      src={d.image}
-                      alt={d.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  </div>
+              {featuredDepts.map((d) => {
+                const count = getDoctorCount(d.doctorFilter);
+                return (
+                  <article
+                    key={d.id}
+                    className="group bg-white rounded-2xl border border-slate-200 shadow-card hover:shadow-card-hover hover:border-teal-300 transition-all overflow-hidden flex flex-col"
+                  >
+                    <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
+                      <img
+                        src={d.image}
+                        alt={d.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-brand-navy">
+                        {d.category}
+                      </span>
+                    </div>
 
-                  <div className="p-5 flex-1 flex flex-col">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-teal-700">
-                      {d.category}
-                    </span>
-                    <h3 className="mt-1 font-heading font-bold text-lg text-brand-navy">
-                      {d.title}
-                    </h3>
-                    <p className="mt-2 text-xs text-slate-600 leading-relaxed flex-1">
-                      {d.desc}
-                    </p>
+                    <div className="p-5 flex-1 flex flex-col">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="font-heading font-bold text-lg text-brand-navy">
+                          {d.title}
+                        </h3>
+                      </div>
 
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {d.highlights.slice(0, 2).map((h) => (
-                        <span
-                          key={h}
-                          className="px-2.5 py-1 rounded-md bg-slate-100 text-[11px] font-medium text-slate-700"
-                        >
-                          {h}
+                      {count > 0 && (
+                        <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700">
+                          <Users className="w-3.5 h-3.5" />
+                          {count} {count === 1 ? "Specialist" : "Specialists"}
                         </span>
-                      ))}
-                    </div>
+                      )}
 
-                    <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-                      <Link
-                        to={`/doctors?dept=${encodeURIComponent(d.doctorFilter)}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-brand-navy hover:text-teal-700"
-                      >
-                        Specialists <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
-                      <Link
-                        to={`/appointment?dept=${encodeURIComponent(d.doctorFilter)}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-800"
-                      >
-                        <CalendarCheck className="w-3.5 h-3.5" />
-                        Book
-                      </Link>
+                      <p className="mt-2 text-xs text-slate-600 leading-relaxed flex-1">
+                        {d.desc}
+                      </p>
+
+                      <div className="mt-4 flex flex-wrap gap-1.5">
+                        {d.highlights.slice(0, 2).map((h) => (
+                          <span
+                            key={h}
+                            className="px-2.5 py-1 rounded-md bg-slate-100 text-[11px] font-medium text-slate-700"
+                          >
+                            {h}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <Link
+                          to={`/doctors?dept=${encodeURIComponent(d.doctorFilter)}`}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-brand-navy hover:text-teal-700"
+                        >
+                          View Doctors <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                        <Link
+                          to={`/appointment?dept=${encodeURIComponent(d.doctorFilter)}`}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-800"
+                        >
+                          <CalendarCheck className="w-3.5 h-3.5" />
+                          Book
+                        </Link>
+                      </div>
                     </div>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           </section>
         )}
@@ -235,6 +261,7 @@ export default function Departments() {
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {clinicalDepts.map((d) => {
                 const Icon = ICON_MAP[d.iconName] || Stethoscope;
+                const count = getDoctorCount(d.doctorFilter);
                 return (
                   <article
                     key={d.id}
@@ -242,12 +269,19 @@ export default function Departments() {
                   >
                     <div>
                       <div className="flex items-start justify-between gap-3 mb-4">
-                        <div className="w-11 h-11 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                        <div className="w-11 h-11 rounded-xl bg-teal-50 text-teal-700 border border-teal-100 flex items-center justify-center shrink-0">
                           <Icon className="w-5 h-5" />
                         </div>
-                        <span className="px-2.5 py-1 rounded-full bg-slate-100 text-[11px] font-semibold text-slate-600">
-                          {d.category}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          {count > 0 && (
+                            <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-[11px] font-semibold text-emerald-800">
+                              {count} {count === 1 ? "Doctor" : "Doctors"}
+                            </span>
+                          )}
+                          <span className="px-2.5 py-1 rounded-full bg-slate-100 text-[11px] font-semibold text-slate-600">
+                            {d.category}
+                          </span>
+                        </div>
                       </div>
 
                       <h3 className="font-heading font-bold text-lg text-brand-navy">
@@ -261,7 +295,7 @@ export default function Departments() {
                         {d.highlights.map((h) => (
                           <span
                             key={h}
-                            className="px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200/80 text-[11px] font-medium text-slate-700"
+                            className="px-2.5 py-1 rounded-md bg-brand-ivory border border-slate-200/80 text-[11px] font-medium text-slate-700"
                           >
                             {h}
                           </span>

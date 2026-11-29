@@ -14,21 +14,24 @@ export default {
     extend: {
       colors: {
         brand: {
-          navy: "#0B1F3A",
+          navy: "#071A2F",
           blue: "#1E3A8A",
           teal: "#0D9488",
           emerald: "#059669",
-          light: "#F8FAFC",
-          dark: "#071526",
+          ivory: "#FAFBFD",
+          light: "#F4F7FA",
+          dark: "#051120",
         },
       },
       fontFamily: {
         sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
         heading: ["Plus Jakarta Sans", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        serif: ["Instrument Serif", "Georgia", "serif"],
       },
       boxShadow: {
-        card: "0 1px 3px rgba(15, 23, 42, 0.05), 0 10px 30px -12px rgba(15, 23, 42, 0.08)",
-        "card-hover": "0 8px 30px -6px rgba(11, 31, 58, 0.14)",
+        card: "0 1px 2px rgba(7, 26, 47, 0.04), 0 10px 28px -12px rgba(7, 26, 47, 0.09)",
+        "card-hover": "0 4px 12px rgba(7, 26, 47, 0.06), 0 20px 40px -12px rgba(7, 26, 47, 0.14)",
+        elevated: "0 20px 50px -15px rgba(7, 26, 47, 0.22)",
       },
     },
   },

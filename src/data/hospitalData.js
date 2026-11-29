@@ -607,9 +607,31 @@ function computeInitials(name) {
   return (parts[0][0] + parts[1][0]).toUpperCase();
 }
 
+const FOCUS_BY_CATEGORY = {
+  Orthopaedics: ["Spine & Disc Decompression", "Fracture & Trauma Fixation", "Joint Preservation & Rehab"],
+  ENT: ["Endoscopic Sinus Surgery", "Micro-Ear & Hearing Care", "Laser Tonsil & Voice Procedures"],
+  Pulmonology: ["Asthma & COPD Management", "Bronchoscopy & Pleural Care", "ICU Respiratory Support"],
+  Anaesthesiology: ["Perioperative Safety", "Critical Care Stabilization", "Acute Pain Management"],
+  Gastroenterology: ["HPB & GI Surgery", "Endoscopic Evaluation", "Liver & Pancreatic Care"],
+  "Plastic Surgery": ["Microvascular Reconstruction", "Post-Trauma Repair", "Burn & Scar Revision"],
+  Oncology: ["Precision Radiotherapy", "Tumour Board Planning", "Supportive Cancer Care"],
+  Pathology: ["Histopathology Reporting", "Haematology & Biochemistry", "Rapid Lab Turnaround"],
+  "Obstetrics & Gynecology": ["Antenatal & Safe Delivery", "High-Risk Pregnancy Care", "Gynaec Laparoscopy"],
+  "General Surgery": ["Laparoscopic Keyhole Surgery", "Hernia & Gallbladder Care", "Day-Care Procedures"],
+  Dentistry: ["Restorative & Cosmetic Care", "Oral & Maxillofacial Surgery", "Root Canal & Implants"],
+  "General Medicine": ["Diabetes & Hypertension", "Echocardiography & Cardiac Risk", "Infectious Fever Workup"],
+  Nephrology: ["Chronic Kidney Care", "Dialysis & Electrolyte Balance", "Renal Transplant Support"],
+  Pediatrics: ["Newborn & Infant Care", "Childhood Immunizations", "Growth & Nutrition"],
+  Psychiatry: ["Mood & Anxiety Disorders", "Stress & Sleep Health", "Confidential Counselling"],
+  Urology: ["Laser Kidney Stone Care", "Endoscopic Urology", "Prostate & Urinary Health"],
+  Dermatology: ["Clinical Skin Disorders", "Acne, Eczema & Psoriasis", "Hair & Aesthetic Care"],
+  Radiology: ["Digital X-Ray & Ultrasound", "Colour Doppler Studies", "Cross-Sectional Imaging"],
+};
+
 export const DOCTORS = RAW_DOCTORS.map((d) => ({
   ...d,
   initials: computeInitials(d.name),
+  focusAreas: FOCUS_BY_CATEGORY[d.category] || ["Outpatient Consultation", "Preventive Care", "Multidisciplinary Follow-up"],
   phone: "+918098096555",
   whatsapp: HOSPITAL_INFO.whatsappNumber,
 }));
@@ -619,39 +641,63 @@ export const DOCTOR_CATEGORIES = [
   ...Array.from(new Set(DOCTORS.map((d) => d.category))),
 ];
 
+export const PATIENT_JOURNEY = [
+  {
+    step: "01",
+    title: "Instant Specialist Matching",
+    desc: "Choose a speciality or let our reception triage desk connect you with the right consultant in minutes.",
+  },
+  {
+    step: "02",
+    title: "Same-Day Diagnostics & Consult",
+    desc: "In-house pathology, digital radiology, and ultrasound ensure clear answers without external delays.",
+  },
+  {
+    step: "03",
+    title: "Coordinated Treatment & Recovery",
+    desc: "From day-care procedures to ICU and post-op follow-up, every team shares one unified care plan.",
+  },
+];
+
 export const TESTIMONIALS = [
   {
     name: "Meena Kumari",
+    initials: "MK",
     treatment: "Inpatient Care",
     rating: 5,
     msg: "I had a very good experience at Dr. Murugan’s Healthcare Hospital. The doctors and nurses were very caring, and the treatment was excellent.",
   },
   {
     name: "Shahul Hameed",
+    initials: "SH",
     treatment: "Laser ENT Surgery",
     rating: 5,
     msg: "I underwent a LASER tonsil removal surgery here. The procedure was done perfectly and safely. Staff support was excellent.",
   },
   {
     name: "Priya Prakash",
+    initials: "PP",
     treatment: "ENT Consultation",
     rating: 5,
     msg: "Dr. Sundaravelu is extremely compassionate and truly dedicated to patient care. A wonderful personality and an inspiring doctor.",
   },
   {
     name: "Hari Gymnast",
+    initials: "HG",
     treatment: "Emergency Recovery",
     rating: 5,
     msg: "My husband was admitted in a serious condition and fully recovered within two days. Doctors and staff cared like family.",
   },
   {
     name: "VY Techinfo",
+    initials: "VT",
     treatment: "Multi-Speciality Care",
     rating: 5,
     msg: "Excellent medical services! Doctors and staff are very professional and dedicated. Totally satisfied with the treatment.",
   },
   {
     name: "Praveen Kumar",
+    initials: "PK",
     treatment: "Paediatric Renal Surgery",
     rating: 5,
     msg: "My 3-year-old underwent a kidney-related surgery and recovered perfectly. Deeply thankful to the surgical and nursing team.",
@@ -661,37 +707,55 @@ export const TESTIMONIALS = [
 export const SEARCHABLE_ITEMS = [
   ...DOCTORS.map((d) => ({
     type: "Doctor",
-    name: `${d.name} — ${d.dept}`,
+    name: d.name,
+    subtitle: `${d.dept} • ${d.degree}`,
+    image: d.image,
+    initials: d.initials,
     keywords: `${d.name} ${d.degree} ${d.dept} ${d.category}`.toLowerCase(),
     link: `/doctors/${d.slug}`,
   })),
   ...DEPARTMENTS.map((dept) => ({
     type: "Department",
     name: dept.title,
+    subtitle: dept.category,
+    image: null,
+    initials: dept.title.slice(0, 2).toUpperCase(),
     keywords: `${dept.title} ${dept.category} ${dept.highlights.join(" ")}`.toLowerCase(),
     link: `/doctors?dept=${encodeURIComponent(dept.doctorFilter)}`,
   })),
   {
-    type: "Symptom / Care",
+    type: "Care Pathway",
     name: "Kidney Stones & Renal Care",
+    subtitle: "Nephrology & Urology",
+    image: null,
+    initials: "RN",
     keywords: "kidney stone renal dialysis transplant nephrology urology",
     link: "/doctors?dept=Nephrology",
   },
   {
-    type: "Symptom / Care",
+    type: "Care Pathway",
     name: "Spine, Fracture & Joint Pain",
+    subtitle: "Orthopaedics & Spine Surgery",
+    image: null,
+    initials: "OR",
     keywords: "spine back pain fracture bone arthritis ortho",
     link: "/doctors?dept=Orthopaedics",
   },
   {
-    type: "Symptom / Care",
+    type: "Care Pathway",
     name: "Sinus, Tonsils & Ear Care",
+    subtitle: "ENT – Otorhinolaryngology",
+    image: null,
+    initials: "EN",
     keywords: "ear nose throat sinus tonsil hearing ent",
     link: "/doctors?dept=ENT",
   },
   {
-    type: "Symptom / Care",
+    type: "Care Pathway",
     name: "Heart, Blood Pressure & Diabetes",
+    subtitle: "General Medicine & Cardiac Risk",
+    image: null,
+    initials: "GM",
     keywords: "heart bp blood pressure diabetes fever general medicine cardiology",
     link: "/doctors?dept=General%20Medicine",
   },
